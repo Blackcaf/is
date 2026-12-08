@@ -6,6 +6,8 @@ import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 
 @Entity
+@javax.persistence.Cacheable
+@org.hibernate.annotations.Cache(usage = org.hibernate.annotations.CacheConcurrencyStrategy.READ_WRITE)
 @Table(name = "app_user",
         uniqueConstraints = @UniqueConstraint(name = "uk_app_user_username", columnNames = "username"))
 public class AppUser implements Serializable {

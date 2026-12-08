@@ -10,6 +10,8 @@ import javax.validation.constraints.Positive;
 import java.time.ZonedDateTime;
 
 @Entity
+@javax.persistence.Cacheable
+@org.hibernate.annotations.Cache(usage = org.hibernate.annotations.CacheConcurrencyStrategy.READ_WRITE)
 @Table(name = "vehicle",
         indexes = @Index(name = "idx_vehicle_name", columnList = "name"))
 public class Vehicle {

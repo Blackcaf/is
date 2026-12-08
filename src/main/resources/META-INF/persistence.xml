@@ -6,7 +6,7 @@
              version="2.2">
 
     <persistence-unit name="vehiclePU" transaction-type="RESOURCE_LOCAL">
-        <provider>org.eclipse.persistence.jpa.PersistenceProvider</provider>
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
         <class>ru.itmo.vehicle.domain.Vehicle</class>
         <class>ru.itmo.vehicle.domain.Coordinates</class>
         <class>ru.itmo.vehicle.domain.AppUser</class>
@@ -19,12 +19,6 @@
             <property name="javax.persistence.jdbc.user" value="${env.DB_USER}"/>
             <property name="javax.persistence.jdbc.password" value="${env.DB_PASSWORD}"/>
 
-            <property name="eclipselink.target-database" value="PostgreSQL"/>
-            <property name="eclipselink.logging.level" value="WARNING"/>
-            <property name="eclipselink.logging.level.sql" value="WARNING"/>
-            <property name="eclipselink.weaving" value="static"/>
-            <property name="eclipselink.ddl-generation" value="create-or-extend-tables"/>
-            <property name="eclipselink.ddl-generation.output-mode" value="none"/>
         </properties>
     </persistence-unit>
 </persistence>

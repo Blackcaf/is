@@ -7,6 +7,8 @@ import javax.validation.constraints.NotNull;
 import java.util.Objects;
 
 @Entity
+@javax.persistence.Cacheable
+@org.hibernate.annotations.Cache(usage = org.hibernate.annotations.CacheConcurrencyStrategy.READ_WRITE)
 @Table(name = "coordinates")
 public class Coordinates {
 

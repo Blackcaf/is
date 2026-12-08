@@ -4,6 +4,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
 import ru.itmo.vehicle.domain.UserPrincipal;
 import ru.itmo.vehicle.service.importing.ImportHistoryPage;
 import ru.itmo.vehicle.service.importing.ImportHistoryService;
@@ -36,5 +39,16 @@ public class ImportController {
         ImportHistoryPage result = historyService.page(principal, page, size);
         return new ImportPageDto(result.items().stream().map(mapper::toDto).toList(),
                 result.total(), result.page(), result.size());
+    }
+
+    @GetMapping("/{id}/file")
+    public ResponseEntity<InputStreamResource> download(@PathVariable Long id,
+            @SessionAttribute(AuthInterceptor.SESSION_USER) UserPrincipal principal) {
+        var file = historyService.download(principal, id);
+        String encodedName = java.net.URLEncoder.encode(file.fileName(), java.nio.charset.StandardCharsets.UTF_8)
+                .replace("+", "%20");
+        return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION,
+                "attachment; filename*=UTF-8''" + encodedName)
+                .contentType(MediaType.APPLICATION_OCTET_STREAM).body(new InputStreamResource(file.inputStream()));
     }
 }

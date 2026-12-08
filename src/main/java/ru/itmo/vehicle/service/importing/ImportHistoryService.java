@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
 import ru.itmo.vehicle.domain.AppUser;
 import ru.itmo.vehicle.domain.ImportOperation;
 import ru.itmo.vehicle.domain.ImportStatus;
@@ -14,6 +15,9 @@ import ru.itmo.vehicle.domain.UserPrincipal;
 
 import java.time.ZonedDateTime;
 import java.util.List;
+import java.io.InputStream;
+import ru.itmo.vehicle.service.importing.ImportFileStorage;
+import ru.itmo.vehicle.exception.ResourceNotFoundException;
 
 @Service
 public class ImportHistoryService {
@@ -21,10 +25,27 @@ public class ImportHistoryService {
 
     private final ImportOperationRepository operationRepository;
     private final AppUserRepository userRepository;
+    private final ImportFileStorage fileStorage;
 
-    public ImportHistoryService(ImportOperationRepository operationRepository, AppUserRepository userRepository) {
+    @Autowired
+    public ImportHistoryService(ImportOperationRepository operationRepository, AppUserRepository userRepository,
+                                ImportFileStorage fileStorage) {
         this.operationRepository = operationRepository;
         this.userRepository = userRepository;
+        this.fileStorage = fileStorage;
+    }
+
+    public ImportHistoryService(ImportOperationRepository operationRepository, AppUserRepository userRepository) {
+        this(operationRepository, userRepository, null);
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
+    public ImportDownload download(UserPrincipal principal, Long operationId) {
+        ImportOperation op = operationRepository.findById(operationId)
+                .filter(o -> principal.isAdmin() || o.getUser().getId().equals(principal.id()))
+                .orElseThrow(() -> new ResourceNotFoundException("Файл импорта не найден"));
+        if (op.getStorageKey() == null) throw new ResourceNotFoundException("Файл для этой операции недоступен");
+        return new ImportDownload(op.getFileName(), fileStorage.open(op.getStorageKey()));
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED)

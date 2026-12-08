@@ -45,7 +45,7 @@ public class VehicleService {
         repository.setSerializableIsolation();
         normalize(vehicle);
         validate(vehicle);
-        ensureNameUnique(vehicle.getName(), null);
+        ensureNameUnique(vehicle.getName(), null); //надо все это в маппер убрать
         resolveCoordinates(vehicle);
         vehicle.setId(null);
         vehicle.setCreationDate(null);

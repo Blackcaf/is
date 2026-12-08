@@ -1,7 +1,6 @@
 package ru.itmo.vehicle.exception;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import org.eclipse.persistence.exceptions.DatabaseException;
 import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -64,7 +63,7 @@ public class ApiExceptionHandler {
                 "Нарушено ограничение целостности данных. Обновите данные и повторите операцию."));
     }
 
-    @ExceptionHandler({PersistenceException.class, DatabaseException.class, TransactionSystemException.class})
+    @ExceptionHandler({PersistenceException.class, TransactionSystemException.class})
     public ResponseEntity<ApiError> handlePersistenceFailure(RuntimeException exception) {
         if (isTransactionConflict(exception)) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiError.general(
@@ -81,11 +80,6 @@ public class ApiExceptionHandler {
             if (current instanceof SQLException sqlException) {
                 String sqlState = sqlException.getSQLState();
                 if ("40001".equals(sqlState) || "40P01".equals(sqlState)) {
-                    return true;
-                }
-            }
-            if (current instanceof DatabaseException databaseException) {
-                if (databaseException.getDatabaseErrorCode() == 40001) {
                     return true;
                 }
             }

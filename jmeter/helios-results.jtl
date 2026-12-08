@@ -1,0 +1,371 @@
+timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect
+1794155777301,579,Init runId,200,OK,00 Setup: runId and target objects 1-1,text,true,,0,0,1,1,null,0,0,0
+1794155777940,170,Login admin,200,OK,00 Setup: runId and target objects 1-1,text,true,,283,250,1,1,http://localhost:25500/vehicle-is/api/auth/login,167,0,23
+1794155778112,248,Create target 1,201,Created,00 Setup: runId and target objects 1-1,text,true,,430,481,1,1,http://localhost:25500/vehicle-is/api/vehicles,248,0,0
+1794155778423,43,Create target 2,201,Created,00 Setup: runId and target objects 1-1,text,true,,426,477,1,1,http://localhost:25500/vehicle-is/api/vehicles,41,0,0
+1794155778512,132,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,283,250,2,2,http://localhost:25500/vehicle-is/api/auth/login,132,0,1
+1794155778512,178,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-1,text,true,,284,252,2,2,http://localhost:25500/vehicle-is/api/auth/login,178,0,1
+1794155778691,65,Concurrent create with same unique name,201,Created,01 Two admins: create/edit/delete races 1-2,text,false,Ожидался 201 (создан) или 409 (нарушена уникальность),424,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,65,0,0
+1794155778691,48,Concurrent create with same unique name,201,Created,01 Two admins: create/edit/delete races 1-1,text,false,Ожидался 201 (создан) или 409 (нарушена уникальность),424,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,48,0,0
+1794155778778,126,Concurrent update of the same object,200,OK,01 Two admins: create/edit/delete races 1-2,text,false,Ожидался 200 (обновлено) или 409 (конфликт версий),423,493,2,2,http://localhost:25500/vehicle-is/api/vehicles/70,125,0,0
+1794155778778,139,Concurrent update of the same object,409,Conflict,01 Two admins: create/edit/delete races 1-1,text,false,Ожидался 200 (обновлено) или 409 (конфликт версий),410,493,2,2,http://localhost:25500/vehicle-is/api/vehicles/70,139,0,0
+1794155778967,45,Race: update target 2,200,OK,01 Two admins: create/edit/delete races 1-1,text,true,,422,492,2,2,http://localhost:25500/vehicle-is/api/vehicles/71,44,0,0
+1794155778967,45,Race: delete target 2,409,Conflict,01 Two admins: create/edit/delete races 1-2,text,false,,410,308,2,2,http://localhost:25500/vehicle-is/api/vehicles/71?version=1,45,0,0
+1794155878127,604,Init runId,200,OK,00 Setup: runId and target objects 1-1,text,true,,0,0,1,1,null,0,0,0
+1794155878795,163,Login admin,200,OK,00 Setup: runId and target objects 1-1,text,true,,283,250,1,1,http://localhost:25500/vehicle-is/api/auth/login,160,0,23
+1794155878960,69,Create target 1,201,Created,00 Setup: runId and target objects 1-1,text,true,,430,481,1,1,http://localhost:25500/vehicle-is/api/vehicles,69,0,0
+1794155879092,33,Create target 2,201,Created,00 Setup: runId and target objects 1-1,text,true,,426,477,1,1,http://localhost:25500/vehicle-is/api/vehicles,33,0,0
+1794155879172,134,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,284,252,2,2,http://localhost:25500/vehicle-is/api/auth/login,134,0,1
+1794155879172,134,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-1,text,true,,283,250,2,2,http://localhost:25500/vehicle-is/api/auth/login,134,0,1
+1794155879307,58,Concurrent create with same unique name,201,Created,01 Two admins: create/edit/delete races 1-2,text,true,,424,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,58,0,0
+1794155879307,58,Concurrent create with same unique name,201,Created,01 Two admins: create/edit/delete races 1-1,text,true,,424,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,58,0,0
+1794155879405,59,Concurrent update of the same object,200,OK,01 Two admins: create/edit/delete races 1-1,text,true,,423,493,2,2,http://localhost:25500/vehicle-is/api/vehicles/74,59,0,0
+1794155879405,59,Concurrent update of the same object,409,Conflict,01 Two admins: create/edit/delete races 1-2,text,false,,410,493,2,2,http://localhost:25500/vehicle-is/api/vehicles/74,59,0,0
+1794155879517,43,Race: update target 2,409,Conflict,01 Two admins: create/edit/delete races 1-1,text,false,,410,492,2,2,http://localhost:25500/vehicle-is/api/vehicles/75,42,0,0
+1794155879517,42,Race: delete target 2,200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,165,308,2,2,http://localhost:25500/vehicle-is/api/vehicles/75?version=1,42,0,0
+1794155879575,133,Login user,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,281,248,1,1,http://localhost:25500/vehicle-is/api/auth/login,132,0,1
+1794155879708,87,Generate valid CSV (3 rows),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794155879795,161,Import valid CSV,201,Created,"02 Import: valid, invalid, atomicity 2-1",text,true,,222,870,1,1,http://localhost:25500/vehicle-is/api/imports,158,0,0
+1794155879981,8,Generate invalid CSV (atomicity),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794155879990,57,Import invalid CSV (must rollback),400,Bad Request,"02 Import: valid, invalid, atomicity 2-1",text,true,,424,819,1,1,http://localhost:25500/vehicle-is/api/imports,57,0,0
+1794155880055,29,Check atomicity: no ATOMIC objects,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,192,274,1,1,http://localhost:25500/vehicle-is/api/vehicles?filterField=name&filterValue=ATOMIC-1794155878697&page=1&size=10,29,0,0
+1794155880092,43,User import history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,4025,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,43,0,0
+1794155880147,121,Login admin for history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,283,318,1,1,http://localhost:25500/vehicle-is/api/auth/login,121,0,0
+1794155880269,31,Admin import history (sees all),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,4216,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,31,0,0
+1794156275830,507,Init runId,200,OK,00 Setup: runId and target objects 1-1,text,true,,0,0,1,1,null,0,0,0
+1794156276378,388,Login admin,200,OK,00 Setup: runId and target objects 1-1,text,true,,283,250,1,1,http://localhost:25500/vehicle-is/api/auth/login,385,0,14
+1794156276767,275,Create target 1,201,Created,00 Setup: runId and target objects 1-1,text,true,,430,481,1,1,http://localhost:25500/vehicle-is/api/vehicles,275,0,0
+1794156277102,66,Create target 2,201,Created,00 Setup: runId and target objects 1-1,text,true,,426,477,1,1,http://localhost:25500/vehicle-is/api/vehicles,65,0,0
+1794156277204,132,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,283,250,2,2,http://localhost:25500/vehicle-is/api/auth/login,132,0,1
+1794156277204,177,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-1,text,true,,284,252,2,2,http://localhost:25500/vehicle-is/api/auth/login,177,0,1
+1794156277381,84,Concurrent create with same unique name,201,Created,01 Two admins: create/edit/delete races 1-1,text,true,,424,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,84,0,0
+1794156277381,60,Concurrent create with same unique name,201,Created,01 Two admins: create/edit/delete races 1-2,text,true,,424,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,60,0,0
+1794156277478,93,Concurrent update of the same object,200,OK,01 Two admins: create/edit/delete races 1-1,text,true,,423,493,2,2,http://localhost:25500/vehicle-is/api/vehicles/81,93,0,0
+1794156277478,146,Concurrent update of the same object,409,Conflict,01 Two admins: create/edit/delete races 1-2,text,false,,410,493,2,2,http://localhost:25500/vehicle-is/api/vehicles/81,146,0,0
+1794156277630,35,Race: delete target 2,200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,165,308,2,2,http://localhost:25500/vehicle-is/api/vehicles/82?version=1,35,0,0
+1794156277630,35,Race: update target 2,409,Conflict,01 Two admins: create/edit/delete races 1-1,text,false,,410,492,2,2,http://localhost:25500/vehicle-is/api/vehicles/82,35,0,0
+1794156277685,133,Login user,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,281,248,1,1,http://localhost:25500/vehicle-is/api/auth/login,133,0,1
+1794156277818,128,Generate valid CSV (3 rows),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794156277946,200,Import valid CSV,201,Created,"02 Import: valid, invalid, atomicity 2-1",text,true,,222,881,1,1,http://localhost:25500/vehicle-is/api/imports,200,0,0
+1794156278167,7,Generate invalid CSV (atomicity),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794156278175,92,Import invalid CSV (must rollback),400,Bad Request,"02 Import: valid, invalid, atomicity 2-1",text,true,,424,827,1,1,http://localhost:25500/vehicle-is/api/imports,91,0,0
+1794156278273,31,Check atomicity: no ATOMIC objects,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,192,274,1,1,http://localhost:25500/vehicle-is/api/vehicles?filterField=name&filterValue=ATOMIC-1794156276313&page=1&size=10,31,0,0
+1794156278314,39,User import history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,4537,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,39,0,0
+1794156278379,118,Login admin for history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,283,318,1,1,http://localhost:25500/vehicle-is/api/auth/login,118,0,0
+1794156278498,30,Admin import history (sees all),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,4728,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,30,0,0
+1794156585753,468,Init runId,200,OK,00 Setup: runId and target objects 1-1,text,true,,0,0,1,1,null,0,0,0
+1794156586277,309,Login admin,200,OK,00 Setup: runId and target objects 1-1,text,true,,283,250,1,1,http://localhost:25500/vehicle-is/api/auth/login,306,0,17
+1794156586587,293,Create target 1,201,Created,00 Setup: runId and target objects 1-1,text,true,,430,481,1,1,http://localhost:25500/vehicle-is/api/vehicles,293,0,0
+1794156586945,52,Create target 2,201,Created,00 Setup: runId and target objects 1-1,text,true,,426,477,1,1,http://localhost:25500/vehicle-is/api/vehicles,52,0,0
+1794156587038,136,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,283,250,2,2,http://localhost:25500/vehicle-is/api/auth/login,136,0,1
+1794156587038,187,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-1,text,true,,284,252,2,2,http://localhost:25500/vehicle-is/api/auth/login,187,0,1
+1794156587226,38,Concurrent create with same unique name,201,Created,01 Two admins: create/edit/delete races 1-1,text,true,,424,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,38,0,0
+1794156587226,66,Concurrent create with same unique name,201,Created,01 Two admins: create/edit/delete races 1-2,text,true,,424,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,66,0,0
+1794156587297,53,Concurrent update of the same object,200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,423,493,2,2,http://localhost:25500/vehicle-is/api/vehicles/88,53,0,0
+1794156587297,75,Concurrent update of the same object,409,Conflict,01 Two admins: create/edit/delete races 1-1,text,false,,410,493,2,2,http://localhost:25500/vehicle-is/api/vehicles/88,75,0,0
+1794156587410,34,Race: update target 2,409,Conflict,01 Two admins: create/edit/delete races 1-1,text,false,,410,492,2,2,http://localhost:25500/vehicle-is/api/vehicles/89,34,0,0
+1794156587410,34,Race: delete target 2,200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,165,308,2,2,http://localhost:25500/vehicle-is/api/vehicles/89?version=1,34,0,0
+1794156587463,137,Login user,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,281,248,1,1,http://localhost:25500/vehicle-is/api/auth/login,137,0,0
+1794156587601,106,Generate valid CSV (3 rows),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794156587707,105,Import valid CSV,201,Created,"02 Import: valid, invalid, atomicity 2-1",text,true,,222,856,1,1,http://localhost:25500/vehicle-is/api/imports,105,0,0
+1794156587841,10,Generate invalid CSV (atomicity),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794156587851,60,Import invalid CSV (must rollback),400,Bad Request,"02 Import: valid, invalid, atomicity 2-1",text,true,,424,834,1,1,http://localhost:25500/vehicle-is/api/imports,60,0,0
+1794156587918,48,Check atomicity: no ATOMIC objects,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,192,274,1,1,http://localhost:25500/vehicle-is/api/vehicles?filterField=name&filterValue=ATOMIC-1794156586197&page=1&size=10,48,0,0
+1794156587974,2090,User import history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,5049,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,2090,0,0
+1794156590074,145,Login admin for history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,283,318,1,1,http://localhost:25500/vehicle-is/api/auth/login,144,0,0
+1794156590219,32,Admin import history (sees all),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,5240,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,32,0,0
+1794156797099,719,Init runId,200,OK,00 Setup: runId and target objects 1-1,text,true,,0,0,1,1,null,0,0,0
+1794156797875,219,Login admin,200,OK,00 Setup: runId and target objects 1-1,text,true,,283,250,1,1,http://localhost:25500/vehicle-is/api/auth/login,217,0,19
+1794156798096,101,Create target 1,500,Internal Server Error,00 Setup: runId and target objects 1-1,text,false,Не удалось создать target 1,254,481,1,1,http://localhost:25500/vehicle-is/api/vehicles,101,0,0
+1794156798272,194,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-1,text,true,,284,252,2,2,http://localhost:25500/vehicle-is/api/auth/login,194,0,1
+1794156798272,231,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,283,250,2,2,http://localhost:25500/vehicle-is/api/auth/login,231,0,1
+1794156798504,27,Concurrent create with same unique name,500,Internal Server Error,01 Two admins: create/edit/delete races 1-2,text,false,Ожидался 201 (создан) или 409 (нарушена уникальность),254,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,27,0,0
+1794156798504,30,Concurrent create with same unique name,500,Internal Server Error,01 Two admins: create/edit/delete races 1-1,text,false,Ожидался 201 (создан) или 409 (нарушена уникальность),254,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,29,0,0
+1794156798566,97,Concurrent update of the same object,404,Not Found,01 Two admins: create/edit/delete races 1-1,text,false,Ожидался 200 (обновлено) или 409 (конфликт версий),252,492,2,2,http://localhost:25500/vehicle-is/api/vehicles/1,97,0,0
+1794156798566,99,Concurrent update of the same object,404,Not Found,01 Two admins: create/edit/delete races 1-2,text,false,Ожидался 200 (обновлено) или 409 (конфликт версий),252,492,2,2,http://localhost:25500/vehicle-is/api/vehicles/1,99,0,0
+1794156798718,29,Race: update target 2,404,Not Found,01 Two admins: create/edit/delete races 1-1,text,false,,252,491,2,2,http://localhost:25500/vehicle-is/api/vehicles/1,29,0,0
+1794156798718,29,Race: delete target 2,404,Not Found,01 Two admins: create/edit/delete races 1-2,text,false,,252,307,2,2,http://localhost:25500/vehicle-is/api/vehicles/1?version=1,29,0,0
+1794156798764,134,Login user,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,281,248,1,1,http://localhost:25500/vehicle-is/api/auth/login,134,0,1
+1794156798899,95,Generate valid CSV (3 rows),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794156798994,138,Import valid CSV,201,Created,"02 Import: valid, invalid, atomicity 2-1",text,true,,222,865,1,1,http://localhost:25500/vehicle-is/api/imports,138,0,0
+1794156799163,11,Generate invalid CSV (atomicity),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794156799174,55,Import invalid CSV (must rollback),400,Bad Request,"02 Import: valid, invalid, atomicity 2-1",text,true,,424,834,1,1,http://localhost:25500/vehicle-is/api/imports,55,0,0
+1794156799240,33,Check atomicity: no ATOMIC objects,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,192,274,1,1,http://localhost:25500/vehicle-is/api/vehicles?filterField=name&filterValue=ATOMIC-1794156797785&page=1&size=10,33,0,0
+1794156799301,40,User import history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,5561,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,40,0,0
+1794156799356,117,Login admin for history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,283,318,1,1,http://localhost:25500/vehicle-is/api/auth/login,117,0,0
+1794156799473,47,Admin import history (sees all),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,5752,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,47,0,0
+1794156935919,478,Init runId,200,OK,00 Setup: runId and target objects 1-1,text,true,,0,0,1,1,null,0,0,0
+1794156936452,29,Login admin,Non HTTP response code: org.apache.http.conn.HttpHostConnectException,"Non HTTP response message: Connect to localhost:25500 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: getsockopt",00 Setup: runId and target objects 1-1,text,false,Не удалось войти администратором,2678,0,1,1,http://localhost:25500/vehicle-is/api/auth/login,0,0,29
+1794156936513,1,Login (each admin),Non HTTP response code: org.apache.http.conn.HttpHostConnectException,"Non HTTP response message: Connect to localhost:25500 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: getsockopt",01 Two admins: create/edit/delete races 1-1,text,false,Не удалось войти пользователю admin2,2678,0,2,2,http://localhost:25500/vehicle-is/api/auth/login,0,0,1
+1794156936513,31,Login (each admin),Non HTTP response code: org.apache.http.conn.HttpHostConnectException,"Non HTTP response message: Connect to localhost:25500 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: getsockopt",01 Two admins: create/edit/delete races 1-2,text,false,Не удалось войти пользователю admin,2678,0,2,2,http://localhost:25500/vehicle-is/api/auth/login,0,0,31
+1794156936545,15,Concurrent create with same unique name,Non HTTP response code: org.apache.http.conn.HttpHostConnectException,"Non HTTP response message: Connect to localhost:25500 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: getsockopt",01 Two admins: create/edit/delete races 1-1,text,false,Ожидался 201 (создан) или 409 (нарушена уникальность),2678,0,2,2,http://localhost:25500/vehicle-is/api/vehicles,0,0,15
+1794156936545,15,Concurrent create with same unique name,Non HTTP response code: org.apache.http.conn.HttpHostConnectException,"Non HTTP response message: Connect to localhost:25500 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: getsockopt",01 Two admins: create/edit/delete races 1-2,text,false,Ожидался 201 (создан) или 409 (нарушена уникальность),2678,0,2,2,http://localhost:25500/vehicle-is/api/vehicles,0,0,14
+1794156936641,1,Concurrent update of the same object,Non HTTP response code: org.apache.http.conn.HttpHostConnectException,"Non HTTP response message: Connect to localhost:25500 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: getsockopt",01 Two admins: create/edit/delete races 1-2,text,false,Ожидался 200 (обновлено) или 409 (конфликт версий),2678,0,2,2,http://localhost:25500/vehicle-is/api/vehicles/1,0,0,1
+1794156936641,1,Concurrent update of the same object,Non HTTP response code: org.apache.http.conn.HttpHostConnectException,"Non HTTP response message: Connect to localhost:25500 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: getsockopt",01 Two admins: create/edit/delete races 1-1,text,false,Ожидался 200 (обновлено) или 409 (конфликт версий),2678,0,2,2,http://localhost:25500/vehicle-is/api/vehicles/1,0,0,1
+1794156936733,15,Race: update target 2,Non HTTP response code: org.apache.http.conn.HttpHostConnectException,"Non HTTP response message: Connect to localhost:25500 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: getsockopt",01 Two admins: create/edit/delete races 1-1,text,false,Недопустимый код ответа при конкурентном обновлении,2678,0,2,2,http://localhost:25500/vehicle-is/api/vehicles/1,0,0,15
+1794156936733,15,Race: delete target 2,Non HTTP response code: org.apache.http.conn.HttpHostConnectException,"Non HTTP response message: Connect to localhost:25500 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: getsockopt",01 Two admins: create/edit/delete races 1-2,text,false,Недопустимый код ответа при конкурентном удалении,2678,0,2,2,http://localhost:25500/vehicle-is/api/vehicles/1?version=1,0,0,15
+1794156936770,2,Login user,Non HTTP response code: org.apache.http.conn.HttpHostConnectException,"Non HTTP response message: Connect to localhost:25500 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: getsockopt","02 Import: valid, invalid, atomicity 2-1",text,false,Не удалось войти пользователем,2678,0,1,1,http://localhost:25500/vehicle-is/api/auth/login,0,0,2
+1794156936772,94,Generate valid CSV (3 rows),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794156936867,20,Import valid CSV,Non HTTP response code: org.apache.http.conn.HttpHostConnectException,"Non HTTP response message: Connect to localhost:25500 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: getsockopt","02 Import: valid, invalid, atomicity 2-1",text,false,Импорт корректного файла должен вернуть 201,2678,0,1,1,http://localhost:25500/vehicle-is/api/imports,0,0,20
+1794156936924,13,Generate invalid CSV (atomicity),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794156936937,13,Import invalid CSV (must rollback),Non HTTP response code: org.apache.http.conn.HttpHostConnectException,"Non HTTP response message: Connect to localhost:25500 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: getsockopt","02 Import: valid, invalid, atomicity 2-1",text,false,Некорректный импорт должен вернуть 400,2678,0,1,1,http://localhost:25500/vehicle-is/api/imports,0,0,12
+1794156936958,22,Check atomicity: no ATOMIC objects,Non HTTP response code: org.apache.http.conn.HttpHostConnectException,"Non HTTP response message: Connect to localhost:25500 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: getsockopt","02 Import: valid, invalid, atomicity 2-1",text,false,Не удалось проверить отсутствие частично импортированных объектов,2678,0,1,1,http://localhost:25500/vehicle-is/api/vehicles?filterField=name&filterValue=ATOMIC-1794156936371&page=1&size=10,0,0,22
+1794156937036,1,User import history,Non HTTP response code: org.apache.http.conn.HttpHostConnectException,"Non HTTP response message: Connect to localhost:25500 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: getsockopt","02 Import: valid, invalid, atomicity 2-1",text,false,,2678,0,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,0,0,1
+1794156937052,22,Login admin for history,Non HTTP response code: org.apache.http.conn.HttpHostConnectException,"Non HTTP response message: Connect to localhost:25500 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: getsockopt","02 Import: valid, invalid, atomicity 2-1",text,false,,2678,0,1,1,http://localhost:25500/vehicle-is/api/auth/login,0,0,22
+1794156937075,1,Admin import history (sees all),Non HTTP response code: org.apache.http.conn.HttpHostConnectException,"Non HTTP response message: Connect to localhost:25500 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: getsockopt","02 Import: valid, invalid, atomicity 2-1",text,false,,2678,0,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,0,0,1
+1794157084796,576,Init runId,200,OK,00 Setup: runId and target objects 1-1,text,true,,0,0,1,1,null,0,0,0
+1794157085424,234,Login admin,200,OK,00 Setup: runId and target objects 1-1,text,true,,283,250,1,1,http://localhost:25500/vehicle-is/api/auth/login,231,0,18
+1794157085659,78,Create target 1,500,Internal Server Error,00 Setup: runId and target objects 1-1,text,false,Не удалось создать target 1,254,481,1,1,http://localhost:25500/vehicle-is/api/vehicles,78,0,0
+1794157085833,179,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,283,250,2,2,http://localhost:25500/vehicle-is/api/auth/login,179,0,1
+1794157085833,217,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-1,text,true,,284,252,2,2,http://localhost:25500/vehicle-is/api/auth/login,217,0,1
+1794157086052,26,Concurrent create with same unique name,500,Internal Server Error,01 Two admins: create/edit/delete races 1-1,text,false,Ожидался 201 (создан) или 409 (нарушена уникальность),254,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,26,0,0
+1794157086052,24,Concurrent create with same unique name,500,Internal Server Error,01 Two admins: create/edit/delete races 1-2,text,false,Ожидался 201 (создан) или 409 (нарушена уникальность),254,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,24,0,0
+1794157086112,99,Concurrent update of the same object,404,Not Found,01 Two admins: create/edit/delete races 1-2,text,false,Ожидался 200 (обновлено) или 409 (конфликт версий),252,492,2,2,http://localhost:25500/vehicle-is/api/vehicles/1,99,0,0
+1794157086112,96,Concurrent update of the same object,404,Not Found,01 Two admins: create/edit/delete races 1-1,text,false,Ожидался 200 (обновлено) или 409 (конфликт версий),252,492,2,2,http://localhost:25500/vehicle-is/api/vehicles/1,96,0,0
+1794157086266,23,Race: delete target 2,404,Not Found,01 Two admins: create/edit/delete races 1-2,text,false,,252,307,2,2,http://localhost:25500/vehicle-is/api/vehicles/1?version=1,23,0,0
+1794157086266,22,Race: update target 2,404,Not Found,01 Two admins: create/edit/delete races 1-1,text,false,,252,491,2,2,http://localhost:25500/vehicle-is/api/vehicles/1,22,0,0
+1794157086307,137,Login user,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,281,248,1,1,http://localhost:25500/vehicle-is/api/auth/login,136,0,1
+1794157086444,99,Generate valid CSV (3 rows),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794157086543,131,Import valid CSV,201,Created,"02 Import: valid, invalid, atomicity 2-1",text,true,,222,864,1,1,http://localhost:25500/vehicle-is/api/imports,131,0,0
+1794157086703,10,Generate invalid CSV (atomicity),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794157086714,67,Import invalid CSV (must rollback),400,Bad Request,"02 Import: valid, invalid, atomicity 2-1",text,true,,424,824,1,1,http://localhost:25500/vehicle-is/api/imports,67,0,0
+1794157086790,46,Check atomicity: no ATOMIC objects,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,192,274,1,1,http://localhost:25500/vehicle-is/api/vehicles?filterField=name&filterValue=ATOMIC-1794157085341&page=1&size=10,46,0,0
+1794157086860,51,User import history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,6074,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,51,0,0
+1794157086924,120,Login admin for history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,283,318,1,1,http://localhost:25500/vehicle-is/api/auth/login,120,0,0
+1794157087045,34,Admin import history (sees all),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,6265,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,34,0,0
+1794157190371,683,Init runId,200,OK,00 Setup: runId and target objects 1-1,text,true,,0,0,1,1,null,0,0,0
+1794157191135,215,Login admin,200,OK,00 Setup: runId and target objects 1-1,text,true,,283,250,1,1,http://localhost:25500/vehicle-is/api/auth/login,212,0,21
+1794157191352,94,Create target 1,500,Internal Server Error,00 Setup: runId and target objects 1-1,text,false,Не удалось создать target 1,254,481,1,1,http://localhost:25500/vehicle-is/api/vehicles,94,0,0
+1794157191517,171,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,284,252,2,2,http://localhost:25500/vehicle-is/api/auth/login,170,0,0
+1794157191517,208,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-1,text,true,,283,250,2,2,http://localhost:25500/vehicle-is/api/auth/login,208,0,0
+1794157191726,27,Concurrent create with same unique name,500,Internal Server Error,01 Two admins: create/edit/delete races 1-1,text,false,Ожидался 201 (создан) или 409 (нарушена уникальность),254,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,27,0,0
+1794157191726,27,Concurrent create with same unique name,500,Internal Server Error,01 Two admins: create/edit/delete races 1-2,text,false,Ожидался 201 (создан) или 409 (нарушена уникальность),254,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,27,0,0
+1794157191786,95,Concurrent update of the same object,404,Not Found,01 Two admins: create/edit/delete races 1-2,text,false,Ожидался 200 (обновлено) или 409 (конфликт версий),252,492,2,2,http://localhost:25500/vehicle-is/api/vehicles/1,95,0,0
+1794157191786,99,Concurrent update of the same object,404,Not Found,01 Two admins: create/edit/delete races 1-1,text,false,Ожидался 200 (обновлено) или 409 (конфликт версий),252,492,2,2,http://localhost:25500/vehicle-is/api/vehicles/1,99,0,0
+1794157191944,23,Race: update target 2,404,Not Found,01 Two admins: create/edit/delete races 1-1,text,false,,252,491,2,2,http://localhost:25500/vehicle-is/api/vehicles/1,23,0,0
+1794157191944,24,Race: delete target 2,404,Not Found,01 Two admins: create/edit/delete races 1-2,text,false,,252,307,2,2,http://localhost:25500/vehicle-is/api/vehicles/1?version=1,24,0,0
+1794157191986,134,Login user,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,281,248,1,1,http://localhost:25500/vehicle-is/api/auth/login,133,0,0
+1794157192120,102,Generate valid CSV (3 rows),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794157192222,149,Import valid CSV,201,Created,"02 Import: valid, invalid, atomicity 2-1",text,true,,222,884,1,1,http://localhost:25500/vehicle-is/api/imports,149,0,0
+1794157192401,9,Generate invalid CSV (atomicity),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794157192411,70,Import invalid CSV (must rollback),400,Bad Request,"02 Import: valid, invalid, atomicity 2-1",text,true,,424,843,1,1,http://localhost:25500/vehicle-is/api/imports,70,0,0
+1794157192490,36,Check atomicity: no ATOMIC objects,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,192,274,1,1,http://localhost:25500/vehicle-is/api/vehicles?filterField=name&filterValue=ATOMIC-1794157191022&page=1&size=10,36,0,0
+1794157192548,44,User import history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,6587,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,44,0,0
+1794157192605,116,Login admin for history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,283,318,1,1,http://localhost:25500/vehicle-is/api/auth/login,116,0,0
+1794157192721,34,Admin import history (sees all),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,6778,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,34,0,0
+1794157487573,490,Init runId,200,OK,00 Setup: runId and target objects 1-1,text,true,,0,0,1,1,null,0,0,0
+1794157488118,302,Login admin,200,OK,00 Setup: runId and target objects 1-1,text,true,,283,250,1,1,http://localhost:25500/vehicle-is/api/auth/login,299,0,19
+1794157488422,240,Create target 1,500,Internal Server Error,00 Setup: runId and target objects 1-1,text,false,Не удалось создать target 1,254,481,1,1,http://localhost:25500/vehicle-is/api/vehicles,240,0,0
+1794157488739,197,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-1,text,true,,284,252,2,2,http://localhost:25500/vehicle-is/api/auth/login,197,0,1
+1794157488739,235,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,283,250,2,2,http://localhost:25500/vehicle-is/api/auth/login,235,0,1
+1794157488975,32,Concurrent create with same unique name,500,Internal Server Error,01 Two admins: create/edit/delete races 1-2,text,false,Ожидался 201 (создан) или 409 (нарушена уникальность),254,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,32,0,0
+1794157488975,35,Concurrent create with same unique name,500,Internal Server Error,01 Two admins: create/edit/delete races 1-1,text,false,Ожидался 201 (создан) или 409 (нарушена уникальность),254,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,35,0,0
+1794157489039,103,Concurrent update of the same object,404,Not Found,01 Two admins: create/edit/delete races 1-1,text,false,Ожидался 200 (обновлено) или 409 (конфликт версий),252,492,2,2,http://localhost:25500/vehicle-is/api/vehicles/1,103,0,0
+1794157489039,100,Concurrent update of the same object,404,Not Found,01 Two admins: create/edit/delete races 1-2,text,false,Ожидался 200 (обновлено) или 409 (конфликт версий),252,492,2,2,http://localhost:25500/vehicle-is/api/vehicles/1,100,0,0
+1794157489190,23,Race: update target 2,404,Not Found,01 Two admins: create/edit/delete races 1-1,text,false,,252,491,2,2,http://localhost:25500/vehicle-is/api/vehicles/1,23,0,0
+1794157489190,30,Race: delete target 2,404,Not Found,01 Two admins: create/edit/delete races 1-2,text,false,,252,307,2,2,http://localhost:25500/vehicle-is/api/vehicles/1?version=1,30,0,0
+1794157489231,134,Login user,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,281,248,1,1,http://localhost:25500/vehicle-is/api/auth/login,134,0,1
+1794157489365,86,Generate valid CSV (3 rows),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794157489451,166,Import valid CSV,201,Created,"02 Import: valid, invalid, atomicity 2-1",text,true,,222,878,1,1,http://localhost:25500/vehicle-is/api/imports,166,0,0
+1794157489638,8,Generate invalid CSV (atomicity),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794157489646,66,Import invalid CSV (must rollback),400,Bad Request,"02 Import: valid, invalid, atomicity 2-1",text,true,,424,825,1,1,http://localhost:25500/vehicle-is/api/imports,66,0,0
+1794157489721,34,Check atomicity: no ATOMIC objects,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,192,274,1,1,http://localhost:25500/vehicle-is/api/vehicles?filterField=name&filterValue=ATOMIC-1794157488037&page=1&size=10,34,0,0
+1794157489772,51,User import history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,7100,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,51,0,0
+1794157489835,117,Login admin for history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,283,318,1,1,http://localhost:25500/vehicle-is/api/auth/login,117,0,0
+1794157489952,42,Admin import history (sees all),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,7291,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,42,0,0
+1794157742967,1050,Init runId,200,OK,00 Setup: runId and target objects 1-1,text,true,,0,0,1,1,null,0,0,0
+1794157744151,309,Login admin,200,OK,00 Setup: runId and target objects 1-1,text,true,,283,250,1,1,http://localhost:25500/vehicle-is/api/auth/login,305,0,18
+1794157744462,216,Create target 1,500,Internal Server Error,00 Setup: runId and target objects 1-1,text,false,Не удалось создать target 1,254,481,1,1,http://localhost:25500/vehicle-is/api/vehicles,216,0,0
+1794157744866,196,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,283,250,2,2,http://localhost:25500/vehicle-is/api/auth/login,196,0,1
+1794157744866,240,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-1,text,true,,284,252,2,2,http://localhost:25500/vehicle-is/api/auth/login,240,0,1
+1794157745107,31,Concurrent create with same unique name,500,Internal Server Error,01 Two admins: create/edit/delete races 1-2,text,false,Ожидался 201 (создан) или 409 (нарушена уникальность),254,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,31,0,0
+1794157745107,29,Concurrent create with same unique name,500,Internal Server Error,01 Two admins: create/edit/delete races 1-1,text,false,Ожидался 201 (создан) или 409 (нарушена уникальность),254,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,29,0,0
+1794157745188,108,Concurrent update of the same object,404,Not Found,01 Two admins: create/edit/delete races 1-1,text,false,Ожидался 200 (обновлено) или 409 (конфликт версий),252,492,2,2,http://localhost:25500/vehicle-is/api/vehicles/1,108,0,0
+1794157745188,103,Concurrent update of the same object,404,Not Found,01 Two admins: create/edit/delete races 1-2,text,false,Ожидался 200 (обновлено) или 409 (конфликт версий),252,492,2,2,http://localhost:25500/vehicle-is/api/vehicles/1,103,0,0
+1794157745459,27,Race: delete target 2,404,Not Found,01 Two admins: create/edit/delete races 1-2,text,false,,252,307,2,2,http://localhost:25500/vehicle-is/api/vehicles/1?version=1,27,0,0
+1794157745459,24,Race: update target 2,404,Not Found,01 Two admins: create/edit/delete races 1-1,text,false,,252,491,2,2,http://localhost:25500/vehicle-is/api/vehicles/1,24,0,0
+1794157745503,133,Login user,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,281,248,1,1,http://localhost:25500/vehicle-is/api/auth/login,133,0,1
+1794157745637,81,Generate valid CSV (3 rows),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794157745719,181,Import valid CSV,201,Created,"02 Import: valid, invalid, atomicity 2-1",text,true,,222,860,1,1,http://localhost:25500/vehicle-is/api/imports,181,0,0
+1794157745921,7,Generate invalid CSV (atomicity),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794157745929,2164,Import invalid CSV (must rollback),400,Bad Request,"02 Import: valid, invalid, atomicity 2-1",text,true,,424,827,1,1,http://localhost:25500/vehicle-is/api/imports,2164,0,0
+1794157748100,33,Check atomicity: no ATOMIC objects,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,192,274,1,1,http://localhost:25500/vehicle-is/api/vehicles?filterField=name&filterValue=ATOMIC-1794157743962&page=1&size=10,33,0,0
+1794157748148,47,User import history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,7612,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,47,0,0
+1794157748205,116,Login admin for history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,283,318,1,1,http://localhost:25500/vehicle-is/api/auth/login,116,0,0
+1794157748322,39,Admin import history (sees all),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,7803,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,38,0,0
+1794158000907,506,Init runId,200,OK,00 Setup: runId and target objects 1-1,text,true,,0,0,1,1,null,0,0,0
+1794158001463,343,Login admin,200,OK,00 Setup: runId and target objects 1-1,text,true,,283,250,1,1,http://localhost:25500/vehicle-is/api/auth/login,341,0,14
+1794158001808,283,Create target 1,201,Created,00 Setup: runId and target objects 1-1,text,true,,431,481,1,1,http://localhost:25500/vehicle-is/api/vehicles,283,0,0
+1794158002155,43,Create target 2,201,Created,00 Setup: runId and target objects 1-1,text,true,,427,477,1,1,http://localhost:25500/vehicle-is/api/vehicles,43,0,0
+1794158002236,171,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,284,252,2,2,http://localhost:25500/vehicle-is/api/auth/login,171,0,1
+1794158002236,179,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-1,text,true,,283,250,2,2,http://localhost:25500/vehicle-is/api/auth/login,179,0,1
+1794158002416,61,Concurrent create with same unique name,201,Created,01 Two admins: create/edit/delete races 1-2,text,true,,425,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,61,0,0
+1794158002416,65,Concurrent create with same unique name,409,Conflict,01 Two admins: create/edit/delete races 1-1,text,false,,292,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,65,0,0
+1794158002524,70,Concurrent update of the same object,200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,424,494,2,2,http://localhost:25500/vehicle-is/api/vehicles/110,70,0,0
+1794158002523,90,Concurrent update of the same object,409,Conflict,01 Two admins: create/edit/delete races 1-1,text,false,,410,494,2,2,http://localhost:25500/vehicle-is/api/vehicles/110,90,0,0
+1794158002652,99,Race: delete target 2,409,Conflict,01 Two admins: create/edit/delete races 1-2,text,false,,410,309,2,2,http://localhost:25500/vehicle-is/api/vehicles/111?version=1,99,0,0
+1794158002652,100,Race: update target 2,200,OK,01 Two admins: create/edit/delete races 1-1,text,true,,423,493,2,2,http://localhost:25500/vehicle-is/api/vehicles/111,100,0,0
+1794158002782,173,Login user,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,281,248,1,1,http://localhost:25500/vehicle-is/api/auth/login,173,0,1
+1794158002955,76,Generate valid CSV (3 rows),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794158003032,129,Import valid CSV,201,Created,"02 Import: valid, invalid, atomicity 2-1",text,true,,222,873,1,1,http://localhost:25500/vehicle-is/api/imports,129,0,0
+1794158003184,12,Generate invalid CSV (atomicity),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794158003197,101,Import invalid CSV (must rollback),400,Bad Request,"02 Import: valid, invalid, atomicity 2-1",text,true,,424,842,1,1,http://localhost:25500/vehicle-is/api/imports,101,0,0
+1794158003304,65,Check atomicity: no ATOMIC objects,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,192,274,1,1,http://localhost:25500/vehicle-is/api/vehicles?filterField=name&filterValue=ATOMIC-1794158001390&page=1&size=10,65,0,0
+1794158003377,59,User import history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,8125,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,59,0,0
+1794158003448,121,Login admin for history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,283,318,1,1,http://localhost:25500/vehicle-is/api/auth/login,121,0,0
+1794158003570,69,Admin import history (sees all),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,8316,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,69,0,0
+1794158003649,69,Verify transaction isolation expectations,200,OK,99 Final verification 1-1,text,true,,0,0,1,1,null,0,0,0
+1794158068798,478,Init runId,200,OK,00 Setup: runId and target objects 1-1,text,true,,0,0,1,1,null,0,0,0
+1794158069320,150,Login admin,200,OK,00 Setup: runId and target objects 1-1,text,true,,283,250,1,1,http://localhost:25500/vehicle-is/api/auth/login,148,0,13
+1794158069471,43,Create target 1,201,Created,00 Setup: runId and target objects 1-1,text,true,,431,481,1,1,http://localhost:25500/vehicle-is/api/vehicles,43,0,0
+1794158069571,35,Create target 2,201,Created,00 Setup: runId and target objects 1-1,text,true,,427,477,1,1,http://localhost:25500/vehicle-is/api/vehicles,35,0,0
+1794158069665,135,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,283,250,2,2,http://localhost:25500/vehicle-is/api/auth/login,135,0,1
+1794158069665,136,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-1,text,true,,284,252,2,2,http://localhost:25500/vehicle-is/api/auth/login,136,0,1
+1794158069801,44,Concurrent create with same unique name,201,Created,01 Two admins: create/edit/delete races 1-2,text,true,,425,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,44,0,0
+1794158069801,48,Concurrent create with same unique name,409,Conflict,01 Two admins: create/edit/delete races 1-1,text,false,,292,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,48,0,0
+1794158069890,39,Concurrent update of the same object,200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,424,494,2,2,http://localhost:25500/vehicle-is/api/vehicles/116,39,0,0
+1794158069890,42,Concurrent update of the same object,409,Conflict,01 Two admins: create/edit/delete races 1-1,text,false,,410,494,2,2,http://localhost:25500/vehicle-is/api/vehicles/116,42,0,0
+1794158069975,40,Race: delete target 2,200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,166,309,2,2,http://localhost:25500/vehicle-is/api/vehicles/117?version=1,40,0,0
+1794158069975,44,Race: update target 2,409,Conflict,01 Two admins: create/edit/delete races 1-1,text,false,,410,493,2,2,http://localhost:25500/vehicle-is/api/vehicles/117,44,0,0
+1794158070040,138,Login user,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,281,248,1,1,http://localhost:25500/vehicle-is/api/auth/login,138,0,3
+1794158070179,73,Generate valid CSV (3 rows),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794158070253,79,Import valid CSV,201,Created,"02 Import: valid, invalid, atomicity 2-1",text,true,,222,872,1,1,http://localhost:25500/vehicle-is/api/imports,79,0,0
+1794158070362,10,Generate invalid CSV (atomicity),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794158070372,83,Import invalid CSV (must rollback),400,Bad Request,"02 Import: valid, invalid, atomicity 2-1",text,true,,424,833,1,1,http://localhost:25500/vehicle-is/api/imports,83,0,0
+1794158070461,24,Check atomicity: no ATOMIC objects,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,192,274,1,1,http://localhost:25500/vehicle-is/api/vehicles?filterField=name&filterValue=ATOMIC-1794158069252&page=1&size=10,24,0,0
+1794158070493,39,User import history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,8637,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,39,0,0
+1794158070544,116,Login admin for history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,283,318,1,1,http://localhost:25500/vehicle-is/api/auth/login,116,0,0
+1794158070661,30,Admin import history (sees all),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,8828,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,30,0,0
+1794158070705,79,Verify transaction isolation expectations,200,OK,99 Final verification 1-1,text,true,,0,0,1,1,null,0,0,0
+1794158147460,484,Init runId,200,OK,00 Setup: runId and target objects 1-1,text,true,,0,0,1,1,null,0,0,0
+1794158147993,153,Login admin,200,OK,00 Setup: runId and target objects 1-1,text,true,,283,250,1,1,http://localhost:25500/vehicle-is/api/auth/login,151,0,17
+1794158148148,46,Create target 1,201,Created,00 Setup: runId and target objects 1-1,text,true,,431,481,1,1,http://localhost:25500/vehicle-is/api/vehicles,46,0,0
+1794158148258,39,Create target 2,201,Created,00 Setup: runId and target objects 1-1,text,true,,427,477,1,1,http://localhost:25500/vehicle-is/api/vehicles,39,0,0
+1794158148340,132,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-1,text,true,,284,252,2,2,http://localhost:25500/vehicle-is/api/auth/login,132,0,0
+1794158148340,135,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,283,250,2,2,http://localhost:25500/vehicle-is/api/auth/login,135,0,0
+1794158148476,51,Concurrent create with same unique name,201,Created,01 Two admins: create/edit/delete races 1-1,text,true,,425,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,51,0,0
+1794158148476,56,Concurrent create with same unique name,409,Conflict,01 Two admins: create/edit/delete races 1-2,text,true,,292,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,56,0,0
+1794158148563,50,Concurrent update of the same object,200,OK,01 Two admins: create/edit/delete races 1-1,text,true,,424,494,2,2,http://localhost:25500/vehicle-is/api/vehicles/122,50,0,0
+1794158148564,57,Concurrent update of the same object,409,Conflict,01 Two admins: create/edit/delete races 1-2,text,true,,410,494,2,2,http://localhost:25500/vehicle-is/api/vehicles/122,57,0,0
+1794158148659,35,Race: delete target 2,200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,166,309,2,2,http://localhost:25500/vehicle-is/api/vehicles/123?version=1,35,0,0
+1794158148659,36,Race: update target 2,409,Conflict,01 Two admins: create/edit/delete races 1-1,text,true,,410,493,2,2,http://localhost:25500/vehicle-is/api/vehicles/123,36,0,0
+1794158148712,135,Login user,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,281,248,1,1,http://localhost:25500/vehicle-is/api/auth/login,135,0,1
+1794158148847,94,Generate valid CSV (3 rows),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794158148942,86,Import valid CSV,201,Created,"02 Import: valid, invalid, atomicity 2-1",text,true,,222,878,1,1,http://localhost:25500/vehicle-is/api/imports,85,0,0
+1794158149058,15,Generate invalid CSV (atomicity),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794158149073,71,Import invalid CSV (must rollback),400,Bad Request,"02 Import: valid, invalid, atomicity 2-1",text,true,,424,825,1,1,http://localhost:25500/vehicle-is/api/imports,71,0,0
+1794158149153,24,Check atomicity: no ATOMIC objects,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,192,274,1,1,http://localhost:25500/vehicle-is/api/vehicles?filterField=name&filterValue=ATOMIC-1794158147919&page=1&size=10,24,0,0
+1794158149185,29,User import history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,9150,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,29,0,0
+1794158149228,120,Login admin for history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,283,318,1,1,http://localhost:25500/vehicle-is/api/auth/login,120,0,0
+1794158149348,32,Admin import history (sees all),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,9341,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,32,0,0
+1794158149389,71,Verify transaction isolation expectations,200,OK,99 Final verification 1-1,text,true,,0,0,1,1,null,0,0,0
+1794243608532,474,Init runId,200,OK,00 Setup: runId and target objects 1-1,text,true,,0,0,1,1,null,0,0,0
+1794243609049,157,Login admin,200,OK,00 Setup: runId and target objects 1-1,text,true,,283,250,1,1,http://localhost:25500/vehicle-is/api/auth/login,154,0,14
+1794243609207,145,Create target 1,201,Created,00 Setup: runId and target objects 1-1,text,true,,431,481,1,1,http://localhost:25500/vehicle-is/api/vehicles,144,0,0
+1794243609414,52,Create target 2,201,Created,00 Setup: runId and target objects 1-1,text,true,,427,477,1,1,http://localhost:25500/vehicle-is/api/vehicles,52,0,0
+1794243609511,133,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,284,252,2,2,http://localhost:25500/vehicle-is/api/auth/login,133,0,1
+1794243609511,181,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-1,text,true,,283,250,2,2,http://localhost:25500/vehicle-is/api/auth/login,181,0,1
+1794243609693,44,Concurrent create with same unique name,201,Created,01 Two admins: create/edit/delete races 1-2,text,true,,425,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,44,0,0
+1794243609693,44,Concurrent create with same unique name,409,Conflict,01 Two admins: create/edit/delete races 1-1,text,true,,368,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,43,0,0
+1794243609770,73,Concurrent update of the same object,200,OK,01 Two admins: create/edit/delete races 1-1,text,true,,424,494,2,2,http://localhost:25500/vehicle-is/api/vehicles/143,73,0,0
+1794243609770,88,Concurrent update of the same object,409,Conflict,01 Two admins: create/edit/delete races 1-2,text,true,,339,494,2,2,http://localhost:25500/vehicle-is/api/vehicles/143,88,0,0
+1794243609905,122,Race: update target 2,409,Conflict,01 Two admins: create/edit/delete races 1-1,text,true,,368,493,2,2,http://localhost:25500/vehicle-is/api/vehicles/144,122,0,0
+1794243609905,117,Race: delete target 2,200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,166,309,2,2,http://localhost:25500/vehicle-is/api/vehicles/144?version=1,117,0,0
+1794243610042,130,Login user,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,281,248,1,1,http://localhost:25500/vehicle-is/api/auth/login,130,0,1
+1794243610172,89,Generate valid CSV (3 rows),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794243610261,339,Import valid CSV,201,Created,"02 Import: valid, invalid, atomicity 2-1",text,true,,222,884,1,1,http://localhost:25500/vehicle-is/api/imports,339,0,0
+1794243610628,10,Generate invalid CSV (atomicity),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794243610639,76,Import invalid CSV (must rollback),400,Bad Request,"02 Import: valid, invalid, atomicity 2-1",text,true,,424,839,1,1,http://localhost:25500/vehicle-is/api/imports,76,0,0
+1794243610723,28,Check atomicity: no ATOMIC objects,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,192,274,1,1,http://localhost:25500/vehicle-is/api/vehicles?filterField=name&filterValue=ATOMIC-1794243608984&page=1&size=10,28,0,0
+1794243610764,49,User import history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,11010,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,49,0,0
+1794243610827,118,Login admin for history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,283,318,1,1,http://localhost:25500/vehicle-is/api/auth/login,118,0,0
+1794243610946,34,Admin import history (sees all),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,11201,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,34,0,0
+1794243610991,98,Verify transaction isolation expectations,200,OK,99 Final verification 1-1,text,true,,0,0,1,1,null,0,0,0
+1794243644839,476,Init runId,200,OK,00 Setup: runId and target objects 1-1,text,true,,0,0,1,1,null,0,0,0
+1794243645368,161,Login admin,200,OK,00 Setup: runId and target objects 1-1,text,true,,283,250,1,1,http://localhost:25500/vehicle-is/api/auth/login,159,0,17
+1794243645531,36,Create target 1,201,Created,00 Setup: runId and target objects 1-1,text,true,,431,481,1,1,http://localhost:25500/vehicle-is/api/vehicles,36,0,0
+1794243645622,104,Create target 2,201,Created,00 Setup: runId and target objects 1-1,text,true,,427,477,1,1,http://localhost:25500/vehicle-is/api/vehicles,104,0,0
+1794243645768,132,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,283,250,2,2,http://localhost:25500/vehicle-is/api/auth/login,132,0,1
+1794243645769,177,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-1,text,true,,284,252,2,2,http://localhost:25500/vehicle-is/api/auth/login,177,0,0
+1794243645947,31,Concurrent create with same unique name,409,Conflict,01 Two admins: create/edit/delete races 1-2,text,true,,368,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,30,0,0
+1794243645947,31,Concurrent create with same unique name,201,Created,01 Two admins: create/edit/delete races 1-1,text,true,,425,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,31,0,0
+1794243646019,55,Concurrent update of the same object,200,OK,01 Two admins: create/edit/delete races 1-1,text,true,,424,494,2,2,http://localhost:25500/vehicle-is/api/vehicles/150,55,0,0
+1794243646019,56,Concurrent update of the same object,409,Conflict,01 Two admins: create/edit/delete races 1-2,text,true,,339,494,2,2,http://localhost:25500/vehicle-is/api/vehicles/150,56,0,0
+1794243646137,32,Race: delete target 2,200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,166,309,2,2,http://localhost:25500/vehicle-is/api/vehicles/151?version=1,32,0,0
+1794243646137,34,Race: update target 2,409,Conflict,01 Two admins: create/edit/delete races 1-1,text,true,,368,493,2,2,http://localhost:25500/vehicle-is/api/vehicles/151,34,0,0
+1794243646189,136,Login user,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,281,248,1,1,http://localhost:25500/vehicle-is/api/auth/login,136,0,1
+1794243646325,68,Generate valid CSV (3 rows),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794243646393,70,Import valid CSV,201,Created,"02 Import: valid, invalid, atomicity 2-1",text,true,,222,885,1,1,http://localhost:25500/vehicle-is/api/imports,70,0,0
+1794243646495,9,Generate invalid CSV (atomicity),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794243646505,42,Import invalid CSV (must rollback),400,Bad Request,"02 Import: valid, invalid, atomicity 2-1",text,true,,424,824,1,1,http://localhost:25500/vehicle-is/api/imports,42,0,0
+1794243646553,24,Check atomicity: no ATOMIC objects,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,192,274,1,1,http://localhost:25500/vehicle-is/api/vehicles?filterField=name&filterValue=ATOMIC-1794243645289&page=1&size=10,24,0,0
+1794243646585,28,User import history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,11523,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,28,0,0
+1794243646626,114,Login admin for history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,283,318,1,1,http://localhost:25500/vehicle-is/api/auth/login,114,0,0
+1794243646741,27,Admin import history (sees all),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,11714,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,27,0,0
+1794243646777,67,Verify transaction isolation expectations,200,OK,99 Final verification 1-1,text,true,,0,0,1,1,null,0,0,0
+1794325764715,935,Init runId,200,OK,00 Setup: runId and target objects 1-1,text,true,,0,0,1,1,null,0,0,0
+1794325765738,337,Login admin,200,OK,00 Setup: runId and target objects 1-1,text,true,,283,250,1,1,http://localhost:25500/vehicle-is/api/auth/login,317,0,27
+1794325766078,277,Create target 1,201,Created,00 Setup: runId and target objects 1-1,text,true,,431,481,1,1,http://localhost:25500/vehicle-is/api/vehicles,277,0,0
+1794325766523,100,Create target 2,201,Created,00 Setup: runId and target objects 1-1,text,true,,427,477,1,1,http://localhost:25500/vehicle-is/api/vehicles,100,0,0
+1794325766740,330,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,283,250,2,2,http://localhost:25500/vehicle-is/api/auth/login,330,0,2
+1794325766740,330,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-1,text,true,,284,252,2,2,http://localhost:25500/vehicle-is/api/auth/login,330,0,2
+1794325767072,514,Concurrent create with same unique name,201,Created,01 Two admins: create/edit/delete races 1-1,text,true,,425,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,514,0,0
+1794325767072,517,Concurrent create with same unique name,409,Conflict,01 Two admins: create/edit/delete races 1-2,text,true,,368,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,516,0,0
+1794325767683,312,Concurrent update of the same object,409,Conflict,01 Two admins: create/edit/delete races 1-1,text,true,,339,494,2,2,http://localhost:25500/vehicle-is/api/vehicles/167,312,0,0
+1794325767683,312,Concurrent update of the same object,200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,424,494,2,2,http://localhost:25500/vehicle-is/api/vehicles/167,311,0,0
+1794325768176,126,Race: update target 2,409,Conflict,01 Two admins: create/edit/delete races 1-1,text,true,,368,493,2,2,http://localhost:25500/vehicle-is/api/vehicles/168,125,0,0
+1794325768177,109,Race: delete target 2,200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,166,309,2,2,http://localhost:25500/vehicle-is/api/vehicles/168?version=1,109,0,0
+1794325768337,220,Login user,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,281,248,1,1,http://localhost:25500/vehicle-is/api/auth/login,220,0,2
+1794325768559,185,Generate valid CSV (3 rows),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794325768744,296,Import valid CSV,201,Created,"02 Import: valid, invalid, atomicity 2-1",text,true,,222,882,1,1,http://localhost:25500/vehicle-is/api/imports,295,0,0
+1794325769135,20,Generate invalid CSV (atomicity),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794325769156,118,Import invalid CSV (must rollback),400,Bad Request,"02 Import: valid, invalid, atomicity 2-1",text,true,,424,833,1,1,http://localhost:25500/vehicle-is/api/imports,118,0,0
+1794325769293,88,Check atomicity: no ATOMIC objects,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,192,274,1,1,http://localhost:25500/vehicle-is/api/vehicles?filterField=name&filterValue=ATOMIC-1794325765610&page=1&size=10,87,0,0
+1794325769405,94,User import history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,13060,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,93,0,0
+1794325769532,161,Login admin for history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,283,318,1,1,http://localhost:25500/vehicle-is/api/auth/login,161,0,0
+1794325769694,77,Admin import history (sees all),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,13251,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,76,0,0
+1794325769795,185,Verify transaction isolation expectations,200,OK,99 Final verification 1-1,text,true,,0,0,1,1,null,0,0,0
+1794328161136,1063,Init runId,200,OK,00 Setup: runId and target objects 1-1,text,true,,0,0,1,1,null,0,0,0
+1794328162328,299,Login admin,200,OK,00 Setup: runId and target objects 1-1,text,true,,283,250,1,1,http://localhost:25500/vehicle-is/api/auth/login,293,0,45
+1794328162631,86,Create target 1,201,Created,00 Setup: runId and target objects 1-1,text,true,,431,481,1,1,http://localhost:25500/vehicle-is/api/vehicles,86,0,0
+1794328162860,101,Create target 2,201,Created,00 Setup: runId and target objects 1-1,text,true,,427,477,1,1,http://localhost:25500/vehicle-is/api/vehicles,101,0,0
+1794328163064,224,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,284,252,2,2,http://localhost:25500/vehicle-is/api/auth/login,224,0,1
+1794328163064,273,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-1,text,true,,283,250,2,2,http://localhost:25500/vehicle-is/api/auth/login,273,0,1
+1794328163340,82,Concurrent create with same unique name,201,Created,01 Two admins: create/edit/delete races 1-2,text,true,,425,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,82,0,0
+1794328163340,88,Concurrent create with same unique name,409,Conflict,01 Two admins: create/edit/delete races 1-1,text,true,,368,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,88,0,0
+1794328163531,96,Concurrent update of the same object,200,OK,01 Two admins: create/edit/delete races 1-1,text,true,,424,494,2,2,http://localhost:25500/vehicle-is/api/vehicles/179,90,0,0
+1794328163531,99,Concurrent update of the same object,409,Conflict,01 Two admins: create/edit/delete races 1-2,text,true,,339,494,2,2,http://localhost:25500/vehicle-is/api/vehicles/179,99,0,0
+1794328163776,100,Race: update target 2,409,Conflict,01 Two admins: create/edit/delete races 1-1,text,true,,368,493,2,2,http://localhost:25500/vehicle-is/api/vehicles/180,100,0,0
+1794328163776,92,Race: delete target 2,200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,166,309,2,2,http://localhost:25500/vehicle-is/api/vehicles/180?version=1,91,0,0
+1794328163917,247,Login user,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,281,248,1,1,http://localhost:25500/vehicle-is/api/auth/login,247,0,2
+1794328164166,188,Generate valid CSV (3 rows),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794328164355,158,Import valid CSV,201,Created,"02 Import: valid, invalid, atomicity 2-1",text,true,,222,864,1,1,http://localhost:25500/vehicle-is/api/imports,158,0,0
+1794328164596,26,Generate invalid CSV (atomicity),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794328164624,133,Import invalid CSV (must rollback),400,Bad Request,"02 Import: valid, invalid, atomicity 2-1",text,true,,424,836,1,1,http://localhost:25500/vehicle-is/api/imports,131,0,0
+1794328164776,68,Check atomicity: no ATOMIC objects,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,192,274,1,1,http://localhost:25500/vehicle-is/api/vehicles?filterField=name&filterValue=ATOMIC-1794328162145&page=1&size=10,68,0,0
+1794328164865,101,User import history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,14086,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,100,0,0
+1794328165013,154,Login admin for history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,283,318,1,1,http://localhost:25500/vehicle-is/api/auth/login,154,0,0
+1794328165169,64,Admin import history (sees all),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,14602,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,64,0,0
+1794328165257,216,Verify transaction isolation expectations,200,OK,99 Final verification 1-1,text,true,,0,0,1,1,null,0,0,0
+1794330694517,1026,Init runId,200,OK,00 Setup: runId and target objects 1-1,text,true,,0,0,1,1,null,0,0,0
+1794330695656,278,Login admin,200,OK,00 Setup: runId and target objects 1-1,text,true,,283,250,1,1,http://localhost:25500/vehicle-is/api/auth/login,271,0,37
+1794330695938,116,Create target 1,201,Created,00 Setup: runId and target objects 1-1,text,true,,431,481,1,1,http://localhost:25500/vehicle-is/api/vehicles,115,0,0
+1794330696226,111,Create target 2,201,Created,00 Setup: runId and target objects 1-1,text,true,,427,477,1,1,http://localhost:25500/vehicle-is/api/vehicles,111,0,0
+1794330696445,214,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,283,250,2,2,http://localhost:25500/vehicle-is/api/auth/login,214,0,2
+1794330696445,268,Login (each admin),200,OK,01 Two admins: create/edit/delete races 1-1,text,true,,284,252,2,2,http://localhost:25500/vehicle-is/api/auth/login,268,0,2
+1794330696715,65,Concurrent create with same unique name,409,Conflict,01 Two admins: create/edit/delete races 1-1,text,true,,368,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,65,0,0
+1794330696715,70,Concurrent create with same unique name,201,Created,01 Two admins: create/edit/delete races 1-2,text,true,,425,475,2,2,http://localhost:25500/vehicle-is/api/vehicles,69,0,0
+1794330696867,111,Concurrent update of the same object,200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,424,494,2,2,http://localhost:25500/vehicle-is/api/vehicles/186,108,0,0
+1794330696867,109,Concurrent update of the same object,409,Conflict,01 Two admins: create/edit/delete races 1-1,text,true,,339,494,2,2,http://localhost:25500/vehicle-is/api/vehicles/186,108,0,0
+1794330697126,105,Race: delete target 2,200,OK,01 Two admins: create/edit/delete races 1-2,text,true,,166,309,2,2,http://localhost:25500/vehicle-is/api/vehicles/187?version=1,104,0,0
+1794330697126,106,Race: update target 2,409,Conflict,01 Two admins: create/edit/delete races 1-1,text,true,,368,493,2,2,http://localhost:25500/vehicle-is/api/vehicles/187,104,0,0
+1794330697274,216,Login user,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,281,248,1,1,http://localhost:25500/vehicle-is/api/auth/login,215,0,2
+1794330697491,171,Generate valid CSV (3 rows),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794330697663,150,Import valid CSV,201,Created,"02 Import: valid, invalid, atomicity 2-1",text,true,,222,855,1,1,http://localhost:25500/vehicle-is/api/imports,149,0,0
+1794330697887,25,Generate invalid CSV (atomicity),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,0,0,1,1,null,0,0,0
+1794330697913,129,Import invalid CSV (must rollback),400,Bad Request,"02 Import: valid, invalid, atomicity 2-1",text,true,,424,840,1,1,http://localhost:25500/vehicle-is/api/imports,129,0,0
+1794330698072,91,Check atomicity: no ATOMIC objects,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,192,274,1,1,http://localhost:25500/vehicle-is/api/vehicles?filterField=name&filterValue=ATOMIC-1794330695497&page=1&size=10,89,0,0
+1794330698186,71,User import history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,14600,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,71,0,0
+1794330698298,165,Login admin for history,200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,283,318,1,1,http://localhost:25500/vehicle-is/api/auth/login,165,0,0
+1794330698464,61,Admin import history (sees all),200,OK,"02 Import: valid, invalid, atomicity 2-1",text,true,,15441,224,1,1,http://localhost:25500/vehicle-is/api/imports?page=1&size=100,61,0,0
+1794330698550,228,Verify transaction isolation expectations,200,OK,99 Final verification 1-1,text,true,,0,0,1,1,null,0,0,0

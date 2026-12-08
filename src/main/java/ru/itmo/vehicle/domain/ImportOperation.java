@@ -4,6 +4,8 @@ import javax.persistence.*;
 import java.time.ZonedDateTime;
 
 @Entity
+@javax.persistence.Cacheable
+@org.hibernate.annotations.Cache(usage = org.hibernate.annotations.CacheConcurrencyStrategy.READ_WRITE)
 @Table(name = "import_operation",
         indexes = {
                 @Index(name = "idx_import_operation_user", columnList = "user_id"),
@@ -26,6 +28,9 @@ public class ImportOperation {
 
     @Column(name = "file_name", length = 500)
     private String fileName;
+
+    @Column(name = "storage_key", length = 200)
+    private String storageKey;
 
     @Column(name = "added_count")
     private Integer addedCount;
@@ -82,6 +87,9 @@ public class ImportOperation {
     public void setFileName(String fileName) {
         this.fileName = fileName;
     }
+
+    public String getStorageKey() { return storageKey; }
+    public void setStorageKey(String storageKey) { this.storageKey = storageKey; }
 
     public Integer getAddedCount() {
         return addedCount;

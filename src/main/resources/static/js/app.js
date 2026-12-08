@@ -649,7 +649,7 @@ async function loadHistory(page) {
             <td><span class="status-badge status-${esc(op.status)}">${esc(statusText[op.status] || op.status)}</span></td>
             <td>${esc(op.username)}</td>
             <td>${op.status === "SUCCESS" && op.addedCount != null ? op.addedCount : "—"}</td>
-            <td>${esc(op.fileName || "—")}</td>
+            <td>${op.downloadUrl ? `<a href="${esc(op.downloadUrl)}">${esc(op.fileName || "Скачать CSV")}</a>` : esc(op.fileName || "—")}</td>
             <td>${esc(op.createdAt || "—")}</td>
             <td>${esc(op.completedAt || "—")}</td>
             <td title="${esc(op.errorMessage || "")}">${

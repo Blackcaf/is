@@ -9,4 +9,5 @@ public class ImportOperationDto {
     public String createdAt;
     public String completedAt;
     public String errorMessage;
+    public String downloadUrl;
 }

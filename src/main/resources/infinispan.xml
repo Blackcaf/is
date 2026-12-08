@@ -1,0 +1,8 @@
+<infinispan xmlns="urn:infinispan:config:13.0">
+  <cache-container name="vehicle-is" statistics="true">
+    <local-cache name="default" statistics="true">
+      <memory max-count="10000" when-full="REMOVE"/>
+      <expiration lifespan="1800000" max-idle="600000"/>
+    </local-cache>
+  </cache-container>
+</infinispan>

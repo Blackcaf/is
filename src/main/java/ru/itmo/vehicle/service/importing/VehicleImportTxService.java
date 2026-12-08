@@ -46,6 +46,11 @@ public class VehicleImportTxService {
 
     @Transactional(isolation = Isolation.SERIALIZABLE)
     public ImportResult importRows(List<VehicleImportRow> rows, Long operationId) {
+        return importRows(rows, operationId, null);
+    }
+
+    @Transactional(isolation = Isolation.SERIALIZABLE)
+    public ImportResult importRows(List<VehicleImportRow> rows, Long operationId, String storageKey) {
         vehicleRepository.setSerializableIsolation();
         Map<String, String> errors = new TreeMap<>(VehicleImportTxService::compareRowKeys);
         List<Vehicle> vehicles = new ArrayList<>();
@@ -101,6 +106,7 @@ public class VehicleImportTxService {
         ImportOperation operation = importOperationRepository.findById(operationId)
                 .orElseThrow(() -> new ValidationException(Map.of("general", "Операция импорта не найдена")));
         operation.setStatus(ImportStatus.SUCCESS);
+        operation.setStorageKey(storageKey);
         operation.setAddedCount(vehicles.size());
         operation.setTotalRows(rows.size());
         operation.setCompletedAt(ZonedDateTime.now());

@@ -36,6 +36,7 @@ public interface WebMapper {
                     + " ? operation.getAddedCount() : null)")
     @Mapping(target = "createdAt", expression = "java(format(operation.getCreatedAt()))")
     @Mapping(target = "completedAt", expression = "java(format(operation.getCompletedAt()))")
+    @Mapping(target = "downloadUrl", expression = "java(operation.getStorageKey() == null ? null : \"/api/imports/\" + operation.getId() + \"/file\")")
     ImportOperationDto toDto(ImportOperation operation);
 
     default String format(ZonedDateTime value) {
