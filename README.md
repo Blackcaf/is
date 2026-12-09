@@ -23,6 +23,7 @@
 - [Нагрузочное тестирование Apache JMeter](#нагрузочное-тестирование-apache-jmeter)
 - [REST API](#rest-api)
 - [Специальные операции](#специальные-операции)
+- [Соответствие требованиям ЛР3](#соответствие-требованиям-лр3)
 - [Соответствие требованиям ЛР2](#соответствие-требованиям-лр2)
 - [Особенности реализации](#особенности-реализации)
 
@@ -106,9 +107,9 @@
 - Spring ORM, Spring TX, `JpaTransactionManager`
 - Hibernate ORM 5.3 (JPA 2.2), Infinispan для L2-кэша
 - Apache Commons DBCP2 для пула JDBC-соединений
-- MinIO (S3 API) для хранения файлов импорта
+- SeaweedFS (S3 API) для хранения файлов импорта; в приложении используется MinIO Java SDK 8.5.17
 - PostgreSQL (драйвер 42.6.2)
-- MapStruct 1.5.5 (единый `WebMapper`: сущности ↔ DTO)
+- MapStruct 1.5.5 (`WebMapper`: сущности ↔ DTO; `VehicleMapper`: копирование и снимки сущности)
 - Bean Validation 2.0 (Hibernate Validator из `spring-boot-starter-validation`)
 - `spring-security-crypto` (BCrypt для паролей)
 - Jackson (из Spring Boot BOM, включая JSR-310)
@@ -133,11 +134,14 @@ src/
                      ImportFailedException, ResourceNotFoundException, ApiExceptionHandler
       repo/          репозитории (JPQL через EntityManager)
       service/       бизнес-логика, аутентификация, валидация, шина событий
-      service/importing/  CSV-парсер, транзакционный импорт, история импорта
+      service/importing/  CSV-парсер, транзакционный импорт, история импорта,
+                          ImportFileStorage (S3), компенсация
       web/           REST-контроллеры, DTO, MapStruct-маппер WebMapper, AuthInterceptor
+      mapper/        VehicleMapper: копирование изменяемых полей сущности и снимки для событий
     resources/
-      application.properties     параметры приложения, БД и multipart
+      application.properties     параметры приложения, БД, пула, S3, кэша и multipart
       META-INF/persistence.xml   конфигурация JPA/Hibernate
+      infinispan.xml             конфигурация L2-кэша Infinispan
       schema-postgres.sql        DDL для PostgreSQL
       static/                    index.html, js/app.js, css/style.css, import-sample.csv
     webapp/
@@ -150,6 +154,7 @@ src/
     java/ru/itmo/vehicle/ImportServiceTest.java           откат импорта и запись в историю
     java/ru/itmo/vehicle/ImportHistoryServiceTest.java    фильтрация истории по ролям
     java/ru/itmo/vehicle/WebMapperTest.java               число добавленных только у SUCCESS
+    java/ru/itmo/vehicle/ApiExceptionHandlerTest.java    коды 401 для JSON и SSE
 jmeter/
   vehicle-is-load-test.jmx    сценарий JMeter
   data/admins.csv             две учётные записи администраторов
@@ -176,8 +181,10 @@ mvn test
 Тесты покрывают валидацию, создание/обновление/удаление, специальные операции,
 добавление колёс и ограничения `Coordinates`, новые ограничения уникальности,
 оптимистическую блокировку, разбор CSV, атомарность импорта, запись неудачного
-импорта в историю, фильтрацию истории по ролям и правило отображения
-`addedCount`.
+импорта в историю, фильтрацию истории по ролям, правило отображения
+`addedCount`, а также обработку неавторизованных запросов: для обычных
+запросов возвращается JSON с `401`, для `Accept: text/event-stream` — пустой
+`401` без тела (чтобы SSE-клиент не засорял журнал трассировками).
 
 ## Локальный запуск
 
@@ -190,7 +197,19 @@ export DB_PASSWORD="пароль"
 mvn spring-boot:run
 ```
 
-База данных должна быть доступна по адресу из `app.database.url`.
+База данных должна быть доступна по адресу из `app.database.url`. Если
+PostgreSQL и S3-хранилище запущены локально, адреса нужно переопределить:
+
+```bash
+export MINIO_ENDPOINT=http://127.0.0.1:8333
+export MINIO_ACCESS_KEY=vehicleadmin
+export MINIO_SECRET_KEY=lab-secret-change-me
+export MINIO_BUCKET=vehicle-imports
+
+mvn spring-boot:run \
+  -Dspring-boot.run.arguments=--app.database.url=jdbc:postgresql://localhost:5432/studs
+```
+
 Интерфейс будет доступен по адресу `http://localhost:8080/`.
 При запуске WAR на WildFly контекстный путь равен имени файла. На Helios после SSH-туннеля URL: `http://localhost:25500/vehicle-is/`.
 
@@ -349,7 +368,7 @@ Spring Boot отдаёт `index.html` из `classpath:/static` как welcome-с
 
 ### Формат файла
 
-Файл должен быть в формате **CSV, UTF-8**, первая строка — заголовок.Разделитель — `;` или `,` (определяется автоматически по заголовку).
+Файл должен быть в формате **CSV, UTF-8**, первая строка — заголовок. Разделитель — `;` или `,` (определяется автоматически по заголовку).
 Поддерживаются кавычки и экранирование кавычек удвоением (`""`).
 
 Вложенный объект `Coordinates` задаётся **в той же строке**, что и основной
@@ -418,6 +437,7 @@ name;coordinates.x;coordinates.y;type;enginePower;numberOfWheels;capacity;distan
 | --- | --- | --- |
 | `POST` | `/imports` | загрузить CSV (`multipart/form-data`, поле `file`), ответ `201` |
 | `GET` | `/imports?page=1&size=20` | история импорта (своя для `USER`, все для `ADMIN`) |
+| `GET` | `/imports/{id}/file` | скачать исходный файл успешной операции (владелец или `ADMIN`) |
 
 Ответ успешного импорта:
 
@@ -458,14 +478,15 @@ name;coordinates.x;coordinates.y;type;enginePower;numberOfWheels;capacity;distan
 | `DB_POOL_MIN_IDLE` | 2 | минимум простаивающих соединений |
 | `DB_POOL_MAX_IDLE` | 5 | максимум простаивающих соединений |
 | `DB_POOL_MAX_WAIT_MILLIS` | 10000 | ожидание свободного соединения перед ошибкой |
-| `testOnBorrow` | true | проверка соединения при выдаче из пула через `SELECT 1` |
+| `testOnBorrow` | `true` (задано в коде) | проверка соединения при выдаче из пула через `SELECT 1` |
 
 ### Infinispan L2 JPA Cache
 
-В `pom.xml` объявлены Hibernate 5.3 и Infinispan Hibernate-провайдер 13.0.20.
-При запуске на WildFly 23.0.2 в его журнале был указан загруженный runtime
-Infinispan 11.0.9.Final (серверный модуль); при повторной сборке проверяйте
-фактическую версию по стартовому журналу.
+В `pom.xml` зафиксированы `hibernate-core` 5.3.20.Final и
+`infinispan-hibernate-cache-v53` 13.0.20.Final. WildFly 23.0.2 содержит
+собственный серверный модуль Infinispan 11.0.9.Final; не путайте его с кэшем
+приложения — версия L2-провайдера определяется зависимостью Maven и попадает
+в WAR.
 Сущности `Vehicle`, `Coordinates`,
 `AppUser`, `ImportOperation` помечены для L2-кэширования с concurrency strategy
 `READ_WRITE`. В `infinispan.xml` настроен `local-cache`, то есть один локальный
@@ -506,27 +527,37 @@ curl -b cookies.txt "$BASE/api/admin/cache-statistics"
 для каждого транзакционного вызова сервиса появляется строка
 `JPA L2 cache ... hits=..., misses=...`. Путь можно переопределить свойством
 `app.cache.statistics.log-file` (или переменной окружения
-`CACHE_STATISTICS_LOG_FILE`); по умолчанию используется
-`$JBOSS_SERVER_LOG_DIR/jpa-l2-cache-statistics.log`. `GET` показывает
-накопленные счётчики Hibernate. Выключение режима прекращает строки; сами счётчики
-продолжают собираться. Счётчики глобальны для `SessionFactory`, поэтому при
-параллельных запросах разница за один вызов может включать события других потоков.
+`CACHE_STATISTICS_LOG_FILE`); если путь не задан, используется системное
+свойство `jboss.server.log.dir` и файл
+`jpa-l2-cache-statistics.log` (на WildFly это
+`standalone/log/jpa-l2-cache-statistics.log`, при локальном запуске —
+`logs/jpa-l2-cache-statistics.log`). `GET` показывает накопленные счётчики
+Hibernate. Выключение режима прекращает строки; сами счётчики продолжают
+собираться. Счётчики глобальны для `SessionFactory`, поэтому при параллельных
+запросах разница за один вызов может включать события других потоков.
 
 ### SeaweedFS S3 и согласование импорта
 
-MinIO больше не раздаёт community-бинарники по прежней ссылке. Вместо него
-используется SeaweedFS, совместимый с S3 API. На Helios запрещено открывать
-сетевые порты даже на loopback, поэтому запустите SeaweedFS на Windows-машине,
-а порт S3 передайте на Helios обратным SSH-туннелем. Скачайте Windows AMD64
-архив со [страницы релизов SeaweedFS](https://github.com/seaweedfs/seaweedfs/releases/latest),
+В качестве S3-совместимого хранилища используется SeaweedFS: он запускается
+одним бинарником на Windows и не требует Docker. Клиент в приложении — MinIO
+Java SDK, поэтому переменные окружения приложения называются `MINIO_*`;
+фактическое хранилище — SeaweedFS. На Helios запрещено
+открывать сетевые порты даже на loopback, поэтому запустите SeaweedFS на
+Windows-машине, а порт S3 передайте на Helios обратным SSH-туннелем. Скачайте
+Windows AMD64 архив со
+[страницы релизов SeaweedFS](https://github.com/seaweedfs/seaweedfs/releases/latest),
 распакуйте его и запустите в PowerShell:
 
 ```powershell
 $env:AWS_ACCESS_KEY_ID = 'vehicleadmin'
 $env:AWS_SECRET_ACCESS_KEY = 'lab-secret-change-me'
 $env:S3_BUCKET = 'vehicle-imports'
-.\weed.exe mini -dir="$PWD\seaweed-data" -ip=127.0.0.1 -ip.bind=127.0.0.1
+.\weed.exe mini -dir="$PWD\seaweed-data" '-ip=127.0.0.1' '-ip.bind=127.0.0.1'
 ```
+
+В PowerShell 5.1 аргументы с точками (`-ip=127.0.0.1`, `-ip.bind=...`) нужно
+заключать в кавычки: иначе PowerShell разбивает их на несколько аргументов,
+и SeaweedFS не стартует с нужным адресом.
 
 В другом окне PowerShell оставьте открытым туннель к WildFly и S3:
 
@@ -546,12 +577,15 @@ export MINIO_BUCKET=vehicle-imports
 ```
 
 `MINIO_*` — только имена переменных приложения; клиент обращается к стандартному
-S3 API. SeaweedFS создаёт bucket при запуске через `S3_BUCKET`. Запускайте
-`weed.exe` именно из архива для Windows AMD64 на локальной машине; FreeBSD-сборка
-не запустится на Windows, а Helios запрещает серверу приложения самостоятельно
-открывать порт объектного хранилища.
-В таблице истории ссылка на успешный импорт скачивает исходный файл; endpoint
-проверяет владельца операции (администратор может скачивать любой файл).
+S3 API. Bucket `vehicle-imports` создаётся при старте SeaweedFS (переменная
+`S3_BUCKET`) и дополнительно проверяется приложением при первом импорте
+(`ImportFileStorage.ensureBucketExists`), поэтому вручную создавать его не нужно.
+Запускайте `weed.exe` именно из архива для Windows AMD64 на локальной машине;
+FreeBSD-сборка не запустится на Windows, а Helios запрещает серверу приложения
+самостоятельно открывать порт объектного хранилища.
+В таблице истории ссылка на успешный импорт скачивает исходный файл через
+`GET /api/imports/{id}/file`; endpoint проверяет владельца операции
+(администратор может скачивать любой файл).
 
 Импорт использует двухэтапную схему с компенсирующими действиями (Saga), а не
 двухфазный commit (2PC) и не общий XA commit. Сначала история фиксирует `RUNNING`; файл записывается под
@@ -639,23 +673,24 @@ UUID исключает пересечение ключей параллельн
    строки. Для совпадающих названий допустим один успешный импорт и один
    `FAILED`/`409`; дубли и чужие файлы не должны появиться.
 6. **Параллельные запросы JMeter.** Запустите описанный ниже сценарий: группа
-   CRUD создаёт две пользовательские сессии и проверяет гонки создания,
-   редактирования и удаления; группа импорта проверяет успешный CSV и откат
-   невалидного CSV.
+   `01` создаёт две сессии администраторов (`admin`, `admin2`) и проверяет
+   гонки создания, редактирования и удаления; группа `02` входит как `user`
+   и проверяет успешный CSV, откат невалидного CSV и видимость истории.
 7. **Переключение статистики L2.** Войдите администратором, выполните команды
    `curl` из раздела Infinispan, несколько раз откройте одну сущность и покажите
    строки `hits`/`misses` в файле `standalone/log/jpa-l2-cache-statistics.log`
    и значения счётчиков через `GET`;
    выключите сбор логов и покажите, что строки перестали появляться.
 
-После демонстрации остановите WildFly (`Ctrl+C` в его SSH-сессии), оба SSH-туннеля
-(`Ctrl+C` в локальных окнах), затем SeaweedFS (`Ctrl+C` в PowerShell). Убедитесь,
+После демонстрации остановите WildFly (`Ctrl+C` в его SSH-сессии), SSH-туннель
+(`Ctrl+C` в локальном окне с `ssh -L ... -R ...`; если `-L` и `-R` запускались
+в разных окнах — в обоих), затем SeaweedFS (`Ctrl+C` в PowerShell). Убедитесь,
 что процесс WildFly больше не работает и порты 25500/25501 освободились.
 
 ## Изоляция транзакций
 
 Исходная система ЛР1 использовала уровень по умолчанию (`READ_COMMITTED`
-в PostgreSQL). Для ЛР2 выбраны следующие уровни:
+в PostgreSQL). В ЛР2 (и далее в ЛР3) выбраны следующие уровни:
 
 | Операция | Уровень | Почему |
 | --- | --- | --- |
@@ -668,9 +703,9 @@ UUID исключает пересечение ключей параллельн
 
 Дополнительно для обнаружения одновременного редактирования/удаления одного
 объекта добавлено поле `Vehicle.version` (`@Version`) и оптимистическая
-блокировка. Клиент передаёт `version` в `PUT` и `DELETE`; при несовпадении
-возвращается `409 Conflict`. Это позволяет отличить «гонку» от обычного
-последнего изменения и не потерять данные.
+блокировка. Клиент передаёт `version` в `PUT` (обязательно) и `DELETE`
+(необязательно); при несовпадении возвращается `409 Conflict`. Это позволяет
+отличить «гонку» от обычного последнего изменения и не потерять данные.
 
 Spring передаёт уровень изоляции Hibernate-соединению через `JpaTransactionManager`, поэтому аннотации
 `@Transactional(isolation = ...)` реально применяются к соединению PostgreSQL.
@@ -699,25 +734,25 @@ Spring передаёт уровень изоляции Hibernate-соедине
 5. **история** — обычный пользователь видит свою операцию, администратор
    видит операции пользователя.
 
-Запуск (из корня проекта, приложение уже запущено):
+Запуск (из корня проекта, приложение уже запущено). По умолчанию сценарий
+настроен на Helios/WildFly (`port=25500`, `context=/vehicle-is`):
 
 ```bash
 jmeter -n -t jmeter/vehicle-is-load-test.jmx \
   -l jmeter/results.jtl -e -o jmeter/report
 ```
 
-Параметры можно переопределить:
+Параметры можно переопределить; для локального Spring Boot:
 
 ```bash
 jmeter -n -t jmeter/vehicle-is-load-test.jmx \
-  -Jhost=localhost -Jport=25500 -Jcontext=/vehicle-is \
+  -Jhost=localhost -Jport=8080 -Jcontext= \
   -l jmeter/results.jtl -e -o jmeter/report
 ```
 
-По умолчанию: `host=localhost`, `port=8080`, `context=` (локальный Spring Boot).
-Для WildFly: `-Jport=25500 -Jcontext=/vehicle-is`. Файл `admins.csv` содержит
-`admin/admin` и `admin2/admin2`; для сценария нужны все четыре тестовых
-пользователя, создаваемые при первом запуске.
+Файл `jmeter/data/admins.csv` содержит `admin/admin` и `admin2/admin2`;
+`jmeter/data/users.csv` — `user/user` и `admin/admin`. Сценарий использует
+`admin`, `admin2` и `user`; `user2` в нём не участвует.
 
 Итоги проверяются в `PostThreadGroup` по агрегированным счётчикам: сценарий
 падает, если нарушено ожидаемое распределение кодов ответа, импортировано не
@@ -920,6 +955,18 @@ jmeter -n -t jmeter/vehicle-is-load-test.jmx \
 Некорректное значение `type` или `fuelType` приводит к ответу `400` с ошибкой
 в формате `{"errors": {"type": "..."}}` или `{"errors": {"fuelType": "..."}}`.
 Для `wheels` значение `count` должно быть больше `0`.
+
+## Соответствие требованиям ЛР3
+
+| Требование | Реализация |
+| --- | --- |
+| Пул соединений с настраиваемыми параметрами | `AppConfig.dataSource` создаёт DBCP2 `BasicDataSource`; размеры пула, `maxWait`, `testOnBorrow` и `SELECT 1` описаны в разделе [DBCP2](#dbcp2) |
+| L2-кэш Infinispan | `infinispan-hibernate-cache-v53` 13.0.20, стратегия `READ_WRITE`, `local-cache` в `infinispan.xml`; кэш живёт в памяти одной JVM |
+| Статистика L2 и переключение в runtime | AOP-аспект `CacheStatisticsLogger` оборачивает транзакционные методы сервисов; `GET/POST /api/admin/cache-statistics` включают и выключают запись `hits`/`misses` в `jpa-l2-cache-statistics.log` |
+| Файлы импорта в S3-совместимом хранилище | `ImportFileStorage` (MinIO Java SDK → SeaweedFS), UUID-ключи объектов, bucket `vehicle-imports` |
+| Скачивание файла из истории | `GET /api/imports/{id}/file`; проверяется владелец операции или роль `ADMIN` |
+| Согласованность PostgreSQL и S3, компенсация | Saga: `RUNNING` → загрузка в S3 → `SERIALIZABLE`-транзакция БД и `SUCCESS`; при ошибке — откат SQL, `deleteQuietly` для объекта S3 и `FAILED` в отдельной транзакции; повтор при `40001`/`40P01` |
+| Демонстрация отказов и конкуренции | сценарии 1–7 в разделе [ЛР3: отчет и демонстрация](#лр3-отчет-и-демонстрация) |
 
 ## Соответствие требованиям ЛР2
 

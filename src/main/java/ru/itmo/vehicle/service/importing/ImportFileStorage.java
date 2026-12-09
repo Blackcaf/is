@@ -38,7 +38,7 @@ public class ImportFileStorage {
                     .stream(new ByteArrayInputStream(bytes), bytes.length, -1)
                     .contentType(contentType == null ? "text/csv" : contentType).build());
             return key;
-        } catch (Exception e) { throw new IllegalStateException("Не удалось сохранить файл импорта в MinIO", e); }
+        } catch (Exception e) { throw new IllegalStateException("Не удалось сохранить файл импорта в S3-хранилище", e); }
     }
 
     private synchronized void ensureBucketExists() throws Exception {
@@ -53,7 +53,7 @@ public class ImportFileStorage {
 
     public InputStream open(String key) {
         try { return client.getObject(GetObjectArgs.builder().bucket(bucket).object(key).build()); }
-        catch (Exception e) { throw new IllegalStateException("Не удалось скачать файл импорта из MinIO", e); }
+        catch (Exception e) { throw new IllegalStateException("Не удалось скачать файл импорта из S3-хранилища", e); }
     }
 
     public void deleteQuietly(String key) {
