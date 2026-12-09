@@ -11,6 +11,7 @@ import ru.itmo.vehicle.domain.Vehicle;
 import ru.itmo.vehicle.domain.VehicleType;
 import ru.itmo.vehicle.repo.VehicleRepository;
 import ru.itmo.vehicle.repo.CoordinatesRepository;
+import ru.itmo.vehicle.mapper.VehicleMapper;
 import ru.itmo.vehicle.exception.ConflictException;
 import ru.itmo.vehicle.exception.ResourceNotFoundException;
 import ru.itmo.vehicle.exception.ValidationException;
@@ -31,13 +32,15 @@ public class VehicleService {
     private final CoordinatesRepository coordinatesRepository;
     private final Validator validator;
     private final VehicleEventBus eventBus;
+    private final VehicleMapper vehicleMapper;
 
     public VehicleService(VehicleRepository repository, CoordinatesRepository coordinatesRepository,
-                          Validator validator, VehicleEventBus eventBus) {
+                          Validator validator, VehicleEventBus eventBus, VehicleMapper vehicleMapper) {
         this.repository = repository;
         this.coordinatesRepository = coordinatesRepository;
         this.validator = validator;
         this.eventBus = eventBus;
+        this.vehicleMapper = vehicleMapper;
     }
 
     @Transactional(isolation = Isolation.SERIALIZABLE)
@@ -45,7 +48,7 @@ public class VehicleService {
         repository.setSerializableIsolation();
         normalize(vehicle);
         validate(vehicle);
-        ensureNameUnique(vehicle.getName(), null); //надо все это в маппер убрать
+        ensureNameUnique(vehicle.getName(), null);
         resolveCoordinates(vehicle);
         vehicle.setId(null);
         vehicle.setCreationDate(null);
@@ -77,12 +80,13 @@ public class VehicleService {
         }
         normalize(changes);
         changes.setId(existing.getId());
-        changes.setVersion(existing.getVersion());
         changes.setCreationDate(existing.getCreationDate());
         validate(changes);
         ensureNameUnique(changes.getName(), id);
         resolveCoordinates(changes);
-        Vehicle saved = repository.save(changes);
+        vehicleMapper.copyEditableFields(changes, existing);
+        existing.setCoordinates(changes.getCoordinates());
+        Vehicle saved = existing;
         repository.flush();
         publishAfterCommit(VehicleEventBus.Action.UPDATED, saved);
         return saved;
@@ -283,32 +287,11 @@ public class VehicleService {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
-                    eventBus.publish(action, copyOf(vehicle));
+                    eventBus.publish(action, vehicleMapper.copy(vehicle));
                 }
             });
         } else {
-            eventBus.publish(action, copyOf(vehicle));
+            eventBus.publish(action, vehicleMapper.copy(vehicle));
         }
-    }
-
-    static Vehicle copyOf(Vehicle src) {
-        Vehicle c = new Vehicle();
-        c.setId(src.getId());
-        c.setName(src.getName());
-        if (src.getCoordinates() != null) {
-            c.setCoordinates(new ru.itmo.vehicle.domain.Coordinates(src.getCoordinates().getX(),
-                    src.getCoordinates().getY()));
-            c.getCoordinates().setId(src.getCoordinates().getId());
-        }
-        c.setCreationDate(src.getCreationDate());
-        c.setType(src.getType());
-        c.setEnginePower(src.getEnginePower());
-        c.setNumberOfWheels(src.getNumberOfWheels());
-        c.setCapacity(src.getCapacity());
-        c.setDistanceTravelled(src.getDistanceTravelled());
-        c.setFuelConsumption(src.getFuelConsumption());
-        c.setFuelType(src.getFuelType());
-        c.setVersion(src.getVersion());
-        return c;
     }
 }

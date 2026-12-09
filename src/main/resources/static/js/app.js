@@ -640,6 +640,7 @@ async function loadHistory(page) {
     }
     historyPage = page;
     const items = data.items || [];
+    const fileHref = op => op.downloadUrl ? API + op.downloadUrl.replace(/^\/api/, "") : null;
     const statusText = { RUNNING: "выполняется", SUCCESS: "успешно", FAILED: "ошибка" };
     grid.innerHTML = `<thead><tr>
             <th>ID операции</th><th>Статус</th><th>Пользователь</th>
@@ -649,7 +650,7 @@ async function loadHistory(page) {
             <td><span class="status-badge status-${esc(op.status)}">${esc(statusText[op.status] || op.status)}</span></td>
             <td>${esc(op.username)}</td>
             <td>${op.status === "SUCCESS" && op.addedCount != null ? op.addedCount : "—"}</td>
-            <td>${op.downloadUrl ? `<a href="${esc(op.downloadUrl)}">${esc(op.fileName || "Скачать CSV")}</a>` : esc(op.fileName || "—")}</td>
+            <td>${op.downloadUrl ? `<a href="${esc(fileHref(op))}">${esc(op.fileName || "Скачать CSV")}</a>` : esc(op.fileName || "—")}</td>
             <td>${esc(op.createdAt || "—")}</td>
             <td>${esc(op.completedAt || "—")}</td>
             <td title="${esc(op.errorMessage || "")}">${

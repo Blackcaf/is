@@ -50,6 +50,7 @@ CREATE TABLE IF NOT EXISTS import_operation (
     user_id        BIGINT NOT NULL REFERENCES app_user(id),
     status         VARCHAR(20) NOT NULL,
     file_name      VARCHAR(500),
+    storage_key    VARCHAR(500),
     added_count    INTEGER,
     total_rows     INTEGER,
     error_message  VARCHAR(4000),
@@ -61,3 +62,5 @@ CREATE TABLE IF NOT EXISTS import_operation (
 
 CREATE INDEX IF NOT EXISTS idx_import_operation_user ON import_operation (user_id);
 CREATE INDEX IF NOT EXISTS idx_import_operation_created ON import_operation (created_at);
+
+ALTER TABLE import_operation ADD COLUMN IF NOT EXISTS storage_key VARCHAR(500);

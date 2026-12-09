@@ -10,6 +10,8 @@ import ru.itmo.vehicle.domain.Vehicle;
 import ru.itmo.vehicle.domain.VehicleType;
 import ru.itmo.vehicle.repo.VehicleRepository;
 import ru.itmo.vehicle.repo.CoordinatesRepository;
+import ru.itmo.vehicle.mapper.VehicleMapper;
+import ru.itmo.vehicle.mapper.VehicleMapperImpl;
 import ru.itmo.vehicle.exception.ConflictException;
 import ru.itmo.vehicle.exception.ValidationException;
 import ru.itmo.vehicle.service.VehicleEventBus;
@@ -52,7 +54,8 @@ class VehicleServiceTest {
         coordinatesRepository = mock(CoordinatesRepository.class);
         eventBus = new VehicleEventBus();
         Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
-        service = new VehicleService(repository, coordinatesRepository, validator, eventBus);
+        VehicleMapper vehicleMapper = new VehicleMapperImpl();
+        service = new VehicleService(repository, coordinatesRepository, validator, eventBus, vehicleMapper);
     }
 
     @Test
@@ -157,14 +160,38 @@ class VehicleServiceTest {
     void updateKeepsIdAndCreationDate() {
         Vehicle existing = vehicle(5L, "Old", VehicleType.BOAT, FuelType.GASOLINE, 2);
         existing.setCreationDate(java.time.ZonedDateTime.now().minusDays(1));
+        existing.setVersion(7L);
         when(repository.findById(5L)).thenReturn(Optional.of(existing));
         when(repository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         Vehicle changes = vehicle(999L, "New", VehicleType.SHIP, FuelType.NUCLEAR, 3);
+        changes.setVersion(7L);
+        changes.setCreationDate(java.time.ZonedDateTime.now());
         Vehicle updated = service.update(5L, changes);
 
         assertEquals(5L, updated.getId());
-        assertNotNull(updated.getCreationDate());
+        assertEquals(existing.getCreationDate(), updated.getCreationDate());
+        assertEquals(7L, updated.getVersion());
+        assertEquals("New", updated.getName());
+        verify(repository).flush();
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void updateWithoutCreationDateUsesExistingValue() {
+        Vehicle existing = vehicle(6L, "Old", VehicleType.BOAT, FuelType.GASOLINE, 2);
+        existing.setCreationDate(java.time.ZonedDateTime.now().minusHours(2));
+        existing.setVersion(3L);
+        when(repository.findById(6L)).thenReturn(Optional.of(existing));
+
+        Vehicle changes = vehicle(999L, "New", VehicleType.SHIP, FuelType.NUCLEAR, 3);
+        changes.setCreationDate(null);
+        changes.setVersion(3L);
+
+        Vehicle updated = service.update(6L, changes);
+
+        assertEquals(6L, updated.getId());
+        assertEquals(existing.getCreationDate(), updated.getCreationDate());
         assertEquals("New", updated.getName());
     }
 
