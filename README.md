@@ -127,19 +127,22 @@ src/
     java/ru/itmo/vehicle/
       VehicleApplication.java   точка входа Spring Boot и SpringBootServletInitializer
       config/        AppConfig (JPA/Hibernate, DBCP2, транзакции, Validator, BCrypt),
-                     WebConfig (интерсептор авторизации), DataInitializer (сидирование)
+                     WebConfig (интерсептор авторизации), DataInitializer (сидирование),
+                     CacheStatisticsLogger (AOP-логирование L2-статистики)
       domain/        JPA-сущности Vehicle, Coordinates, AppUser, ImportOperation,
-                     enum-типы, конвертер даты, UserPrincipal
+                     StorageCleanupTask, enum-типы, конвертер даты, UserPrincipal
       exception/     ValidationException, ConflictException, UnauthorizedException,
                      ImportFailedException, ResourceNotFoundException, ApiExceptionHandler
-      repo/          репозитории (JPQL через EntityManager)
+      repo/          репозитории (JPQL через EntityManager), в том числе StorageCleanupTaskRepository
       service/       бизнес-логика, аутентификация, валидация, шина событий
       service/importing/  CSV-парсер, транзакционный импорт, история импорта,
-                          ImportFileStorage (S3), компенсация
+                          ImportFileStorage (S3 с retry), StorageCleanupTaskService
+                          (короткие транзакции над заданиями очистки),
+                          StorageCleanupService (планировщик фоновой очистки), компенсация
       web/           REST-контроллеры, DTO, MapStruct-маппер WebMapper, AuthInterceptor
       mapper/        VehicleMapper: копирование изменяемых полей сущности и снимки для событий
     resources/
-      application.properties     параметры приложения, БД, пула, S3, кэша и multipart
+      application.properties     параметры приложения, БД, пула, S3, очистки, кэша и multipart
       META-INF/persistence.xml   конфигурация JPA/Hibernate
       infinispan.xml             конфигурация L2-кэша Infinispan
       schema-postgres.sql        DDL для PostgreSQL
@@ -149,16 +152,22 @@ src/
       WEB-INF/jboss-deployment-structure.xml   отключение JPA-подсистемы WildFly
   test/
     java/ru/itmo/vehicle/VehicleServiceTest.java          CRUD, версии, уникальность
-    java/ru/itmo/vehicle/CsvVehicleParserTest.java        разбор CSV
-    java/ru/itmo/vehicle/VehicleImportTxServiceTest.java  атомарность и валидация импорта
-    java/ru/itmo/vehicle/ImportServiceTest.java           откат импорта и запись в историю
-    java/ru/itmo/vehicle/ImportHistoryServiceTest.java    фильтрация истории по ролям
-    java/ru/itmo/vehicle/WebMapperTest.java               число добавленных только у SUCCESS
-    java/ru/itmo/vehicle/ApiExceptionHandlerTest.java    коды 401 для JSON и SSE
+    java/ru/itmo/vehicle/CsvVehicleParserTest.java         разбор CSV
+    java/ru/itmo/vehicle/VehicleImportTxServiceTest.java   атомарность и валидация импорта
+    java/ru/itmo/vehicle/ImportServiceTest.java            откат импорта, история и планирование очистки
+    java/ru/itmo/vehicle/ImportHistoryServiceTest.java     фильтрация истории по ролям
+    java/ru/itmo/vehicle/WebMapperTest.java                число добавленных только у SUCCESS
+    java/ru/itmo/vehicle/ApiExceptionHandlerTest.java      коды 401 для JSON и SSE
+    java/ru/itmo/vehicle/repo/StorageCleanupTaskRepositoryTest.java   захват задач через SKIP LOCKED
+    java/ru/itmo/vehicle/service/importing/ImportFileStorageTest.java  retry удаления из S3
+    java/ru/itmo/vehicle/service/importing/StorageCleanupServiceTest.java  фоновая очистка и статусы задач
 jmeter/
   vehicle-is-load-test.jmx    сценарий JMeter
   data/admins.csv             две учётные записи администраторов
   data/users.csv              пользователь и администратор
+defense/
+  README.md                   сценарии защиты и ограничения Saga
+  *.ps1                       автоматические проверки отказов S3/БД, RuntimeException, импортов и JMeter
 pom.xml
 ```
 
@@ -166,52 +175,155 @@ pom.xml
 
 Требуется JDK 17 и Maven 3.8+.
 
-```bash
-mvn clean package
+```powershell
+mvn -o clean package
 ```
 
 Результат сборки: `target/vehicle-is.war` (исполняемый WAR, собранный Spring Boot Maven Plugin).
 
-Только тесты:
+Только тесты (офлайн, если зависимости уже в локальном Maven-кэше):
 
-```bash
-mvn test
+```powershell
+mvn -o test
 ```
 
-Тесты покрывают валидацию, создание/обновление/удаление, специальные операции,
-добавление колёс и ограничения `Coordinates`, новые ограничения уникальности,
-оптимистическую блокировку, разбор CSV, атомарность импорта, запись неудачного
-импорта в историю, фильтрацию истории по ролям, правило отображения
-`addedCount`, а также обработку неавторизованных запросов: для обычных
-запросов возвращается JSON с `401`, для `Accept: text/event-stream` — пустой
-`401` без тела (чтобы SSE-клиент не засорял журнал трассировками).
+Всего выполняется **50 тестов**. Они покрывают валидацию, создание/обновление/удаление,
+специальные операции, добавление колёс и ограничения `Coordinates`, новые ограничения
+уникальности, оптимистическую блокировку, разбор CSV, атомарность импорта, запись
+неудачного импорта в историю, фильтрацию истории по ролям, правило отображения
+`addedCount`, обработку неавторизованных запросов (`401` JSON и пустой `401` для SSE),
+а также повторные попытки удаления из S3, прерывание ожидания, фоновую очистку
+`storage_cleanup_task`, переходы статусов `PENDING`/`PROCESSING`/`COMPLETED`/`FAILED`
+и атомарный захват задач через `SELECT ... FOR UPDATE SKIP LOCKED`.
 
 ## Локальный запуск
 
-Приложение можно запустить без WildFly:
+Полный локальный запуск состоит из трёх частей: PostgreSQL, S3-совместимое хранилище
+SeaweedFS и само приложение Spring Boot. Приложение можно запустить без WildFly на
+встроенном Tomcat. На Windows удобно выполнять команды в PowerShell 5.1/7.
 
-```bash
-export DB_USER=s434931
-export DB_PASSWORD="пароль"
+### 1. Требования
 
-mvn spring-boot:run
+- JDK 17 (`java -version`);
+- Maven 3.8+ (`mvn -version`);
+- PostgreSQL (локальный сервер или доступная база `studs` на `pg`);
+- `weed.exe` — SeaweedFS для Windows AMD64 (в проекте/рядом с ним уже может лежать
+  `C:\Users\NLSHAKAL\Documents\ITMO\ис\weed.exe`);
+- `psql` из состава PostgreSQL — для применения схемы.
+
+### 2. Запуск SeaweedFS
+
+В отдельном окне PowerShell из корня проекта (или укажите свой путь к `weed.exe`):
+
+```powershell
+$env:AWS_ACCESS_KEY_ID = 'vehicleadmin'
+$env:AWS_SECRET_ACCESS_KEY = 'lab-secret-change-me'
+$env:S3_BUCKET = 'vehicle-imports'
+
+& 'C:\Users\NLSHAKAL\Documents\ITMO\ис\weed.exe' mini `
+  -dir='C:\Users\NLSHAKAL\Documents\ITMO\ис\seaweed-data' `
+  '-ip=127.0.0.1' '-ip.bind=127.0.0.1'
 ```
 
-База данных должна быть доступна по адресу из `app.database.url`. Если
-PostgreSQL и S3-хранилище запущены локально, адреса нужно переопределить:
+Проверьте, что S3 и filer отвечают (ожидаются HTTP-коды, отличные от `000`):
 
-```bash
-export MINIO_ENDPOINT=http://127.0.0.1:8333
-export MINIO_ACCESS_KEY=vehicleadmin
-export MINIO_SECRET_KEY=lab-secret-change-me
-export MINIO_BUCKET=vehicle-imports
-
-mvn spring-boot:run \
-  -Dspring-boot.run.arguments=--app.database.url=jdbc:postgresql://localhost:5432/studs
+```powershell
+curl.exe -s -o NUL -w "s3=%{http_code}`n" http://127.0.0.1:8333/
+curl.exe -s -o NUL -w "filer=%{http_code}`n" http://127.0.0.1:8888/
 ```
 
-Интерфейс будет доступен по адресу `http://localhost:8080/`.
-При запуске WAR на WildFly контекстный путь равен имени файла. На Helios после SSH-туннеля URL: `http://localhost:25500/vehicle-is/`.
+Окно с `weed.exe` оставьте открытым до конца работы. Остановка — `Ctrl+C`.
+
+> В PowerShell 5.1 аргументы с точками (`-ip=127.0.0.1`, `-ip.bind=...`) нужно
+> заключать в кавычки, иначе PowerShell разбивает их на несколько аргументов.
+
+### 3. Подготовка PostgreSQL и схемы
+
+Если используется локальный PostgreSQL (порт `5432`), создайте базу `studs` и примените
+схему. Пароль подставьте свой:
+
+```powershell
+$env:DB_USER = 'postgres'
+$env:DB_PASSWORD = 'ваш_пароль'
+$env:PGPASSWORD = $env:DB_PASSWORD
+
+createdb -h 127.0.0.1 -U $env:DB_USER studs
+psql -h 127.0.0.1 -U $env:DB_USER -d studs -f .\src\main\resources\schema-postgres.sql
+```
+
+Если база `studs` уже есть, `createdb` можно пропустить и выполнить только `psql`.
+Скрипт идемпотентен: он создаёт таблицы, индексы и ограничения, в том числе
+`storage_cleanup_task`, а также обновляет CHECK-ограничение статусов для уже
+существующей таблицы. При использовании удалённой базы на Helios применяйте схему
+там, откуда доступен хост `pg` (обычно из SSH-сессии Helios).
+
+### 4. Переменные окружения и запуск приложения
+
+В окне PowerShell, где будет запущен Spring Boot, задайте подключение к БД и S3.
+Для локального PostgreSQL переопределите URL базы через `APP_DATABASE_URL`
+(в `application.properties` по умолчанию указан `jdbc:postgresql://pg:5432/studs`):
+
+```powershell
+cd C:\Users\NLSHAKAL\Documents\ITMO\ис\workspace
+
+$env:APP_DATABASE_URL = 'jdbc:postgresql://127.0.0.1:5432/studs'
+$env:DB_USER = 'postgres'
+$env:DB_PASSWORD = 'ваш_пароль'
+
+$env:MINIO_ENDPOINT = 'http://127.0.0.1:8333'
+$env:MINIO_ACCESS_KEY = 'vehicleadmin'
+$env:MINIO_SECRET_KEY = 'lab-secret-change-me'
+$env:MINIO_BUCKET = 'vehicle-imports'
+
+$env:APP_IMPORT_FAIL_AFTER_STORAGE = 'false'
+
+mvn -o spring-boot:run
+```
+
+При первом запуске `DataInitializer` создаст пользователей `admin/admin`,
+`admin2/admin2`, `user/user`, `user2/user2`. Hibernate дополнительно применит
+`hbm2ddl.auto=update`, но схему и CHECK-ограничения всё равно нужно брать из
+`schema-postgres.sql`.
+
+Если БД находится на Helios и доступна по имени `pg`, строку `APP_DATABASE_URL`
+можно не задавать, а `DB_USER`/`DB_PASSWORD` взять от своей учётной записи Helios:
+
+```powershell
+Remove-Item Env:APP_DATABASE_URL -ErrorAction SilentlyContinue
+$env:DB_USER = 's434931'
+$env:DB_PASSWORD = 'пароль_из_pgpass'
+```
+
+Вместо `mvn -o spring-boot:run` можно собрать WAR и запустить его как исполняемый:
+
+```powershell
+mvn -o clean package
+java -jar target\vehicle-is.war
+```
+
+### 5. Проверка
+
+1. Откройте `http://localhost:8080/` и войдите как `admin/admin`.
+2. Проверьте импорт: `#/import` → выберите `src/main/resources/static/import-sample.csv`
+   → должен появиться результат `SUCCESS`, а в `#/history` — ссылка на скачивание файла.
+3. Для API-проверки:
+
+```powershell
+$base = 'http://localhost:8080'
+'{ "username": "admin", "password": "admin" }' | Set-Content login.json -Encoding ascii
+curl.exe -s -c cookies.txt -H 'Content-Type: application/json' --data-binary '@login.json' "$base/api/auth/login"
+curl.exe -s -b cookies.txt "$base/api/imports?page=1&size=5"
+```
+
+### 6. Остановка
+
+- приложение — `Ctrl+C` в окне с `mvn spring-boot:run` или `java -jar`;
+- SeaweedFS — `Ctrl+C` в окне с `weed.exe`;
+- локальный PostgreSQL можно оставить запущенным как служба Windows.
+
+Для запуска на Helios через WildFly и SSH-туннели используйте раздел
+[Развёртывание на Helios](#развёртывание-на-helios) и `defense/README.md`.
+
 
 ## База данных
 
@@ -235,9 +347,11 @@ psql -h pg -U "$DB_USER" -d studs -f src/main/resources/schema-postgres.sql
 ```
 
 Скрипт создаёт таблицы `coordinates`, `vehicle`, `app_user`, `import_operation`,
-индексы, CHECK-ограничения и колонку `vehicle.version` для оптимистической
-блокировки. Скрипт идемпотентен (`CREATE TABLE IF NOT EXISTS`,
-`CREATE INDEX IF NOT EXISTS`, `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`).
+`storage_cleanup_task`, индексы, CHECK-ограничения и колонку `vehicle.version`
+для оптимистической блокировки. Скрипт идемпотентен (`CREATE TABLE IF NOT EXISTS`,
+`CREATE INDEX IF NOT EXISTS`, `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`) и
+обновляет CHECK-ограничение `chk_storage_cleanup_status`, добавляя статус
+`PROCESSING` для уже существующих баз.
 
 Важно: новые ограничения уникальности `U1` (`Vehicle.name`) и `U2`
 (`Coordinates(x, y)`) в БД **не создаются**. В схеме нет `UNIQUE`-индексов
@@ -487,11 +601,14 @@ name;coordinates.x;coordinates.y;type;enginePower;numberOfWheels;capacity;distan
 собственный серверный модуль Infinispan 11.0.9.Final; не путайте его с кэшем
 приложения — версия L2-провайдера определяется зависимостью Maven и попадает
 в WAR.
-Сущности `Vehicle`, `Coordinates`,
-`AppUser`, `ImportOperation` помечены для L2-кэширования с concurrency strategy
-`READ_WRITE`. В `infinispan.xml` настроен `local-cache`, то есть один локальный
-кэш в памяти конкретной JVM; репликации между процессами нет. Параметры влияют
-на хранение так:
+Сущности `Vehicle`, `Coordinates` и `AppUser` помечены для L2-кэширования с
+concurrency strategy `READ_WRITE`. `ImportOperation` намеренно не включена в L2-кэш:
+её статус часто меняется в отдельных транзакциях (`RUNNING` → `SUCCESS`/`FAILED`),
+и кэширование приводило бы к устаревшему статусу операции. `StorageCleanupTask`
+также не кэшируется, так как задания часто меняют состояние (`PENDING` →
+`PROCESSING` → `COMPLETED`/`FAILED`). В `infinispan.xml` настроен `local-cache`, то
+есть один локальный кэш в памяти конкретной JVM; репликации между процессами нет.
+Параметры влияют на хранение так:
 
 | Параметр | Значение | Влияние |
 | --- | ---: | --- |
@@ -605,10 +722,11 @@ UUID исключает пересечение ключей параллельн
 между загрузкой и завершением компенсации может остаться недоступный сиротский
 объект. При неоднозначном результате сетевого сбоя во время commit БД также
 нельзя гарантировать атомарность между PostgreSQL и S3 без XA/координатора или
-фоновой сверки состояния. Поэтому эта схема компенсирует обычные отказы при
-работающем процессе, но не обеспечивает строгую распределённую атомарность при
-аварии процесса или сети. В отчёте это следует назвать ограничением и описать
-операционную сверку `RUNNING` и объектов по UUID.
+фоновой сверки состояния. Для штатных ошибок удаления при работающем процессе
+предусмотрены повторные попытки и фоновая очередь очистки (см. следующий раздел).
+При аварии процесса или недоступности БД в момент постановки задания очистки
+строгая распределённая атомарность всё ещё не гарантируется; в отчёте это следует
+назвать ограничением и описать операционную сверку `RUNNING` и объектов по UUID.
 
 Параллельные загрузки имеют независимые ключи и строки истории. При временной
 ошибке сериализации PostgreSQL (`40001`) или deadlock (`40P01`) приложение
@@ -617,6 +735,58 @@ UUID исключает пересечение ключей параллельн
 удаляется, а импорт-победитель сохраняется. JMeter проверяет валидный и
 невалидный импорт, но эти шаги идут в одном потоке; для демонстрации
 конкурентных импортов см. инструкцию ниже.
+
+### Повторное удаление и фоновая очистка S3
+
+Компенсация импорта устроена в несколько уровней:
+
+1. **Быстрые попытки.** `ImportFileStorage.deleteQuietly(key)` делает до трёх
+   попыток удаления объекта с паузами 500 мс и 1000 мс. Если удаление удалось с
+   любой попытки, метод возвращает `true`. Если поток прервали во время ожидания,
+   флаг прерывания восстанавливается (`Thread.currentThread().interrupt()`),
+   пишется `log.warn`, и метод возвращает `false`.
+2. **Постановка фонового задания.** Если все три быстрые попытки не удались,
+   `ImportService.compensate()` вызывает `StorageCleanupService.scheduleCleanup()`,
+   который через `StorageCleanupTaskService.scheduleCleanup()` в отдельной
+   транзакции `REQUIRES_NEW` сохраняет задачу в таблице `storage_cleanup_task`.
+   Сбой сохранения задания логируется через `log.error`, но не скрывает исходную
+   ошибку импорта: `historyService.markFailed(...)` всё равно выполняется.
+3. **Фоновый планировщик.** `StorageCleanupService.cleanupOrphanedObjects()`
+   запускается по `@Scheduled` (по умолчанию каждые 30 с после старта приложения).
+   Захват задач выполняется короткой транзакцией в
+   `StorageCleanupTaskService.claimPendingTasks(now)`: JPQL выбирает `PENDING`-задачи
+   с `nextAttemptAt <= now` с блокировкой `PESSIMISTIC_WRITE` и хинтом
+   `javax.persistence.lock.timeout = LockOptions.SKIP_LOCKED`
+   (`SELECT ... FOR UPDATE SKIP LOCKED` на PostgreSQL), переводит их в `PROCESSING`
+   и фиксирует транзакцию. Поэтому второй экземпляр приложения пропускает уже
+   захваченные задачи и не удаляет их параллельно.
+4. **Сетевой вызов вне транзакции.** После захвата `StorageCleanupService` вызывает
+   `fileStorage.deleteObject(bucket, key)` (bucket и key берутся из самой задачи)
+   без открытой транзакции PostgreSQL. Успех → `markCompleted()` переводит задачу в
+   `COMPLETED`. Ошибка удаления → `recordAttemptFailure()` увеличивает `attempts`,
+   задаёт `nextAttemptAt = now + 2^attempts * 5 с` и возвращает `PENDING`; при
+   достижении `maxAttempts` задача становится `FAILED`.
+5. **Сбой обновления статуса.** Если объект в S3 уже удалён, а `markCompleted()`
+   не сработал, ошибка логируется отдельно и не считается ошибкой удаления;
+   `releaseClaim()` возвращает задачу из `PROCESSING` в `PENDING` с немедленной
+   готовностью к повторной обработке (удаление в S3 идемпотентно).
+
+Параметры фоновой очистки (`application.properties` / переменные окружения):
+
+| Параметр | Переменная окружения | По умолчанию | Назначение |
+| --- | --- | ---: | --- |
+| `app.storage.cleanup.enabled` | `STORAGE_CLEANUP_ENABLED` | `true` | включает фоновую очистку |
+| `app.storage.cleanup.max-attempts` | `STORAGE_CLEANUP_MAX_ATTEMPTS` | `10` | максимум попыток удаления задачи до `FAILED` |
+| `app.storage.cleanup.retry-delay-millis` | `STORAGE_CLEANUP_RETRY_DELAY_MILLIS` | `60000` | задержка перед первой фоновой попыткой |
+| `app.storage.cleanup.fixed-delay-millis` | `STORAGE_CLEANUP_FIXED_DELAY_MILLIS` | `30000` | пауза между запусками планировщика |
+| `app.storage.cleanup.scheduler-initial-delay-millis` | `STORAGE_CLEANUP_SCHEDULER_INITIAL_DELAY_MILLIS` | `30000` | задержка первого запуска планировщика |
+
+Статусы задачи: `PENDING` (ожидает), `PROCESSING` (захвачена экземпляром),
+`COMPLETED` (объект удалён), `FAILED` (исчерпан лимит попыток). Если процесс
+аварийно завершится в момент `PROCESSING`, задача останется в этом статусе до
+ручного разбора/сверки; это ограничение принято для учебной реализации. При
+полной недоступности БД в момент `compensate()` задание очистки может не
+сохраниться, но исходная ошибка импорта при этом не теряется.
 
 ### ЛР3: отчет и демонстрация
 
@@ -965,7 +1135,7 @@ jmeter -n -t jmeter/vehicle-is-load-test.jmx \
 | Статистика L2 и переключение в runtime | AOP-аспект `CacheStatisticsLogger` оборачивает транзакционные методы сервисов; `GET/POST /api/admin/cache-statistics` включают и выключают запись `hits`/`misses` в `jpa-l2-cache-statistics.log` |
 | Файлы импорта в S3-совместимом хранилище | `ImportFileStorage` (MinIO Java SDK → SeaweedFS), UUID-ключи объектов, bucket `vehicle-imports` |
 | Скачивание файла из истории | `GET /api/imports/{id}/file`; проверяется владелец операции или роль `ADMIN` |
-| Согласованность PostgreSQL и S3, компенсация | Saga: `RUNNING` → загрузка в S3 → `SERIALIZABLE`-транзакция БД и `SUCCESS`; при ошибке — откат SQL, `deleteQuietly` для объекта S3 и `FAILED` в отдельной транзакции; повтор при `40001`/`40P01` |
+| Согласованность PostgreSQL и S3, компенсация | Saga: `RUNNING` → загрузка в S3 → `SERIALIZABLE`-транзакция БД и `SUCCESS`; при ошибке — откат SQL, `deleteQuietly` (3 быстрые попытки), при неудаче — задание `storage_cleanup_task` и фоновая очистка с `SELECT ... FOR UPDATE SKIP LOCKED`, backoff и статусами `PROCESSING`/`COMPLETED`/`FAILED`, затем `FAILED` истории в отдельной транзакции; повтор при `40001`/`40P01` |
 | Демонстрация отказов и конкуренции | сценарии 1–7 в разделе [ЛР3: отчет и демонстрация](#лр3-отчет-и-демонстрация) |
 
 ## Соответствие требованиям ЛР2
