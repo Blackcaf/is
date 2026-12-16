@@ -1,6 +1,7 @@
 /.idea
 /target
-/jmeter/results.jtl
-/jmeter/report
+/jmeter
 /.jmeter
 /seaweed-runtime-data
+/defense
+/.demo
