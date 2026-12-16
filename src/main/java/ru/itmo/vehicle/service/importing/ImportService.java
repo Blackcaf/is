@@ -1,5 +1,7 @@
 package ru.itmo.vehicle.service.importing;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +22,7 @@ import java.util.Map;
 
 @Service
 public class ImportService {
+    private static final Logger log = LoggerFactory.getLogger(ImportService.class);
     private static final int MAX_TRANSACTION_ATTEMPTS = 3;
     private final CsvVehicleParser parser;
     private final VehicleImportTxService importTxService;
@@ -132,9 +135,20 @@ public class ImportService {
 
     private void compensate(String key) {
         if (fileStorage == null || key == null) return;
-        boolean deleted = fileStorage.deleteQuietly(key);
+        boolean deleted = false;
+        try {
+            deleted = fileStorage.deleteQuietly(key);
+        } catch (RuntimeException exception) {
+            log.error("Ошибка удаления объекта импорта {} из хранилища", key, exception);
+        }
         if (!deleted && storageCleanupService != null) {
-            storageCleanupService.scheduleCleanup(key, fileStorage.getBucket(), "deleteQuietly failed after 3 attempts");
+            try {
+                storageCleanupService.scheduleCleanup(key, fileStorage.getBucket(),
+                        "deleteQuietly failed after 3 attempts");
+            } catch (RuntimeException exception) {
+                log.error("Не удалось запланировать фоновую очистку объекта импорта {} из bucket {}",
+                        key, fileStorage.getBucket(), exception);
+            }
         }
     }
 }

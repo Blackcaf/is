@@ -66,11 +66,11 @@ public class ImportFileStorage {
         catch (Exception e) { throw new IllegalStateException("Не удалось скачать файл импорта из S3-хранилища", e); }
     }
 
-    /**
-     * Удаляет объект из MinIO. Бросает исключение при ошибке — используется StorageCleanupService
-     * для повторных попыток в фоновом режиме.
-     */
     public void deleteObject(String key) {
+        deleteObject(bucket, key);
+    }
+
+    public void deleteObject(String bucket, String key) {
         try {
             client.removeObject(RemoveObjectArgs.builder().bucket(bucket).object(key).build());
         } catch (Exception e) {

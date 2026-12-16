@@ -8,6 +8,7 @@ import javax.persistence.EntityManagerFactory;
 import javax.persistence.TypedQuery;
 import java.time.ZonedDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class StorageCleanupTaskRepository {
@@ -32,6 +33,10 @@ public class StorageCleanupTaskRepository {
         query.setParameter("status", StorageCleanupTask.Status.PENDING);
         query.setParameter("before", before);
         return query.getResultList();
+    }
+
+    public Optional<StorageCleanupTask> findById(Long id) {
+        return Optional.ofNullable(em.find(StorageCleanupTask.class, id));
     }
 
     public List<StorageCleanupTask> findByStatus(StorageCleanupTask.Status status) {

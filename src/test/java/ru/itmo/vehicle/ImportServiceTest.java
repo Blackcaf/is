@@ -112,4 +112,37 @@ class ImportServiceTest {
         verify(cleanupService).scheduleCleanup(eq("storage-key-1"), eq("vehicle-imports"), anyString());
         verify(historyService).markFailed(eq(50L), eq("db failure"), eq(0));
     }
+
+    @Test
+    void cleanupSchedulingFailureDoesNotHideOriginalImportError() throws Exception {
+        CsvVehicleParser parser = mock(CsvVehicleParser.class);
+        VehicleImportTxService importTxService = mock(VehicleImportTxService.class);
+        ImportHistoryService historyService = mock(ImportHistoryService.class);
+        ImportFileStorage fileStorage = mock(ImportFileStorage.class);
+        StorageCleanupService cleanupService = mock(StorageCleanupService.class);
+        ImportService service = new ImportService(parser, importTxService, historyService,
+                fileStorage, cleanupService, false);
+
+        MultipartFile file = mock(MultipartFile.class);
+        when(file.isEmpty()).thenReturn(false);
+        when(file.getOriginalFilename()).thenReturn("data.csv");
+        when(file.getContentType()).thenReturn("text/csv");
+        when(file.getInputStream()).thenReturn(new ByteArrayInputStream(new byte[]{'a'}));
+        when(parser.parse(any())).thenReturn(List.of());
+
+        ImportOperation operation = new ImportOperation();
+        operation.setId(51L);
+        when(historyService.start(user, "data.csv")).thenReturn(operation);
+        when(fileStorage.store(any(), eq("text/csv"))).thenReturn("storage-key-2");
+        when(fileStorage.deleteQuietly("storage-key-2")).thenReturn(false);
+        when(fileStorage.getBucket()).thenReturn("vehicle-imports");
+        when(importTxService.importRows(any(), eq(51L), eq("storage-key-2")))
+                .thenThrow(new IllegalStateException("db failure"));
+        doThrow(new IllegalStateException("cleanup task save failed"))
+                .when(cleanupService).scheduleCleanup(anyString(), anyString(), anyString());
+
+        assertThrows(ImportFailedException.class, () -> service.importFile(file, user));
+
+        verify(historyService).markFailed(eq(51L), eq("db failure"), eq(0));
+    }
 }
