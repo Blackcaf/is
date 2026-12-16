@@ -4,8 +4,6 @@ import javax.persistence.*;
 import java.time.ZonedDateTime;
 
 @Entity
-@javax.persistence.Cacheable
-@org.hibernate.annotations.Cache(usage = org.hibernate.annotations.CacheConcurrencyStrategy.READ_WRITE)
 @Table(name = "import_operation",
         indexes = {
                 @Index(name = "idx_import_operation_user", columnList = "user_id"),

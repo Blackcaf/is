@@ -104,7 +104,7 @@ public class ImportService {
                     throw exception;
                 }
                 try {
-                    Thread.sleep(40L * attempt);
+                    Thread.sleep(20L * attempt);
                 } catch (InterruptedException interrupted) {
                     Thread.currentThread().interrupt();
                     throw exception;

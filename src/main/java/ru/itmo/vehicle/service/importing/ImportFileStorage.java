@@ -58,10 +58,25 @@ public class ImportFileStorage {
 
     public void deleteQuietly(String key) {
         if (key == null) return;
-        try { client.removeObject(RemoveObjectArgs.builder().bucket(bucket).object(key).build()); }
-        catch (Exception exception) {
-            log.error("Не удалось удалить объект импорта {} из bucket {}; требуется повторная очистка",
-                    key, bucket, exception);
+        int attempts = 3;
+        long delayMillis = 500;
+        Exception last = null;
+        for (int i = 0; i < attempts; i++) {
+            try {
+                client.removeObject(RemoveObjectArgs.builder().bucket(bucket).object(key).build());
+                return;
+            } catch (Exception exception) {
+                last = exception;
+                if (i < attempts - 1) {
+                    try { Thread.sleep(delayMillis); } catch (InterruptedException interrupted) {
+                        Thread.currentThread().interrupt();
+                        return;
+                    }
+                    delayMillis *= 2;
+                }
+            }
         }
+        log.error("Не удалось удалить объект импорта {} из bucket {} после {} попыток; требуется повторная очистка",
+                key, bucket, attempts, last);
     }
 }
