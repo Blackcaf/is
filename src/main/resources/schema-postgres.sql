@@ -63,4 +63,20 @@ CREATE TABLE IF NOT EXISTS import_operation (
 CREATE INDEX IF NOT EXISTS idx_import_operation_user ON import_operation (user_id);
 CREATE INDEX IF NOT EXISTS idx_import_operation_created ON import_operation (created_at);
 
+CREATE TABLE IF NOT EXISTS storage_cleanup_task (
+    id             BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    object_key     VARCHAR(500) NOT NULL,
+    bucket         VARCHAR(200) NOT NULL,
+    attempts       INTEGER NOT NULL DEFAULT 0,
+    max_attempts   INTEGER NOT NULL DEFAULT 10,
+    last_error     VARCHAR(4000),
+    created_at     TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+    next_attempt_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+    status         VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    CONSTRAINT chk_storage_cleanup_status CHECK (status IN ('PENDING', 'COMPLETED', 'FAILED'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_storage_cleanup_task_status_next ON storage_cleanup_task (status, next_attempt_at);
+CREATE INDEX IF NOT EXISTS idx_storage_cleanup_task_created ON storage_cleanup_task (created_at);
+
 ALTER TABLE import_operation ADD COLUMN IF NOT EXISTS storage_key VARCHAR(500);

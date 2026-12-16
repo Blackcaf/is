@@ -25,6 +25,7 @@ public class ImportService {
     private final VehicleImportTxService importTxService;
     private final ImportHistoryService historyService;
     private final ImportFileStorage fileStorage;
+    private final StorageCleanupService storageCleanupService;
     private final boolean failAfterStorage;
 
     @Autowired
@@ -32,17 +33,19 @@ public class ImportService {
                          VehicleImportTxService importTxService,
                          ImportHistoryService historyService,
                          ImportFileStorage fileStorage,
+                         StorageCleanupService storageCleanupService,
                          @Value("${app.import.fail-after-storage:false}") boolean failAfterStorage) {
         this.parser = parser;
         this.importTxService = importTxService;
         this.historyService = historyService;
         this.fileStorage = fileStorage;
+        this.storageCleanupService = storageCleanupService;
         this.failAfterStorage = failAfterStorage;
     }
 
     public ImportService(CsvVehicleParser parser, VehicleImportTxService importTxService,
                          ImportHistoryService historyService) {
-        this(parser, importTxService, historyService, null, false);
+        this(parser, importTxService, historyService, null, null, false);
     }
 
     public ImportResult importFile(MultipartFile file, UserPrincipal principal) {
@@ -127,5 +130,11 @@ public class ImportService {
         return false;
     }
 
-    private void compensate(String key) { if (fileStorage != null) fileStorage.deleteQuietly(key); }
+    private void compensate(String key) {
+        if (fileStorage == null || key == null) return;
+        boolean deleted = fileStorage.deleteQuietly(key);
+        if (!deleted && storageCleanupService != null) {
+            storageCleanupService.scheduleCleanup(key, fileStorage.getBucket(), "deleteQuietly failed after 3 attempts");
+        }
+    }
 }

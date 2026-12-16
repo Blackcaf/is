@@ -11,6 +11,7 @@
         <class>ru.itmo.vehicle.domain.Coordinates</class>
         <class>ru.itmo.vehicle.domain.AppUser</class>
         <class>ru.itmo.vehicle.domain.ImportOperation</class>
+        <class>ru.itmo.vehicle.domain.StorageCleanupTask</class>
         <class>ru.itmo.vehicle.domain.ZonedDateTimeConverter</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
     </persistence-unit>

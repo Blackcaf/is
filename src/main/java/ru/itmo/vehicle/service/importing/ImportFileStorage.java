@@ -8,6 +8,7 @@ import io.minio.GetObjectArgs;
 import io.minio.RemoveObjectArgs;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import java.io.ByteArrayInputStream;
@@ -22,12 +23,21 @@ public class ImportFileStorage {
     private final String bucket;
     private boolean bucketReady;
 
+    @Autowired
     public ImportFileStorage(@Value("${app.storage.endpoint}") String endpoint,
                              @Value("${app.storage.access-key}") String accessKey,
                              @Value("${app.storage.secret-key}") String secretKey,
                              @Value("${app.storage.bucket}") String bucket) {
-        this.client = MinioClient.builder().endpoint(endpoint).credentials(accessKey, secretKey).build();
+        this(MinioClient.builder().endpoint(endpoint).credentials(accessKey, secretKey).build(), bucket);
+    }
+
+    ImportFileStorage(MinioClient client, String bucket) {
+        this.client = client;
         this.bucket = bucket;
+    }
+
+    public String getBucket() {
+        return bucket;
     }
 
     public String store(byte[] bytes, String contentType) {
@@ -56,27 +66,42 @@ public class ImportFileStorage {
         catch (Exception e) { throw new IllegalStateException("Не удалось скачать файл импорта из S3-хранилища", e); }
     }
 
-    public void deleteQuietly(String key) {
-        if (key == null) return;
+    /**
+     * Удаляет объект из MinIO. Бросает исключение при ошибке — используется StorageCleanupService
+     * для повторных попыток в фоновом режиме.
+     */
+    public void deleteObject(String key) {
+        try {
+            client.removeObject(RemoveObjectArgs.builder().bucket(bucket).object(key).build());
+        } catch (Exception e) {
+            throw new IllegalStateException("Не удалось удалить объект " + key + " из bucket " + bucket, e);
+        }
+    }
+
+    public boolean deleteQuietly(String key) {
+        if (key == null) return true;
         int attempts = 3;
         long delayMillis = 500;
         Exception last = null;
         for (int i = 0; i < attempts; i++) {
             try {
-                client.removeObject(RemoveObjectArgs.builder().bucket(bucket).object(key).build());
-                return;
+                deleteObject(key);
+                return true;
             } catch (Exception exception) {
                 last = exception;
                 if (i < attempts - 1) {
                     try { Thread.sleep(delayMillis); } catch (InterruptedException interrupted) {
                         Thread.currentThread().interrupt();
-                        return;
+                        log.warn("Удаление объекта импорта {} из bucket {} прервано; попытка {} из {}",
+                                key, bucket, i + 1, attempts, interrupted);
+                        return false;
                     }
                     delayMillis *= 2;
                 }
             }
         }
-        log.error("Не удалось удалить объект импорта {} из bucket {} после {} попыток; требуется повторная очистка",
+        log.error("Не удалось удалить объект импорта {} из bucket {} после {} попыток; запланирована фоновая очистка",
                 key, bucket, attempts, last);
+        return false;
     }
 }
