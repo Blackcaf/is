@@ -73,10 +73,14 @@ CREATE TABLE IF NOT EXISTS storage_cleanup_task (
     created_at     TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
     next_attempt_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
     status         VARCHAR(20) NOT NULL DEFAULT 'PENDING',
-    CONSTRAINT chk_storage_cleanup_status CHECK (status IN ('PENDING', 'COMPLETED', 'FAILED'))
+    CONSTRAINT chk_storage_cleanup_status CHECK (status IN ('PENDING', 'PROCESSING', 'COMPLETED', 'FAILED'))
 );
 
 CREATE INDEX IF NOT EXISTS idx_storage_cleanup_task_status_next ON storage_cleanup_task (status, next_attempt_at);
 CREATE INDEX IF NOT EXISTS idx_storage_cleanup_task_created ON storage_cleanup_task (created_at);
+
+ALTER TABLE storage_cleanup_task DROP CONSTRAINT IF EXISTS chk_storage_cleanup_status;
+ALTER TABLE storage_cleanup_task ADD CONSTRAINT chk_storage_cleanup_status
+    CHECK (status IN ('PENDING', 'PROCESSING', 'COMPLETED', 'FAILED'));
 
 ALTER TABLE import_operation ADD COLUMN IF NOT EXISTS storage_key VARCHAR(500);

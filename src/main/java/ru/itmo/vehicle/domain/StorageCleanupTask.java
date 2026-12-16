@@ -12,9 +12,10 @@ import java.time.ZonedDateTime;
 public class StorageCleanupTask {
 
     public enum Status {
-        PENDING,   // ожидает обработки
-        COMPLETED, // объект успешно удалён
-        FAILED     // превышено число попыток, требует ручного вмешательства
+        PENDING,
+        PROCESSING,
+        COMPLETED,
+        FAILED
     }
 
     @Id

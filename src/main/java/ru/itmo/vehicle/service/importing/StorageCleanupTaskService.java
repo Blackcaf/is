@@ -22,9 +22,9 @@ public class StorageCleanupTaskService {
         this.taskRepository = taskRepository;
     }
 
-    @Transactional(readOnly = true)
-    public List<StorageCleanupTask> findPendingTasks(ZonedDateTime now) {
-        return taskRepository.findPendingTasks(now);
+    @Transactional
+    public List<StorageCleanupTask> claimPendingTasks(ZonedDateTime now) {
+        return taskRepository.claimPendingTasks(now);
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -48,6 +48,18 @@ public class StorageCleanupTaskService {
     @Transactional
     public void markCompleted(Long taskId) {
         taskRepository.markCompleted(taskId);
+    }
+
+    @Transactional
+    public void releaseClaim(Long taskId) {
+        StorageCleanupTask task = taskRepository.findById(taskId).orElse(null);
+        if (task == null || task.getStatus() != StorageCleanupTask.Status.PROCESSING) {
+            return;
+        }
+        task.setStatus(StorageCleanupTask.Status.PENDING);
+        task.setNextAttemptAt(ZonedDateTime.now());
+        taskRepository.save(task);
+        log.warn("Задача {} возвращена в PENDING для повторной обработки", taskId);
     }
 
     @Transactional

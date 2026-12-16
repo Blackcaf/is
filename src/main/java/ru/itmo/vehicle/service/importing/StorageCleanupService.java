@@ -42,23 +42,35 @@ public class StorageCleanupService {
         if (!enabled) {
             return;
         }
-        List<StorageCleanupTask> pending = taskService.findPendingTasks(ZonedDateTime.now());
-        if (pending.isEmpty()) {
+        List<StorageCleanupTask> claimed = taskService.claimPendingTasks(ZonedDateTime.now());
+        if (claimed.isEmpty()) {
             return;
         }
-        log.info("Найдено {} задач на очистку объектов хранения", pending.size());
-        for (StorageCleanupTask task : pending) {
+        log.info("Захвачено {} задач на очистку объектов хранения", claimed.size());
+        for (StorageCleanupTask task : claimed) {
             try {
                 fileStorage.deleteObject(task.getBucket(), task.getObjectKey());
-                taskService.markCompleted(task.getId());
-                log.info("Объект {} успешно удалён из bucket {}, задача {} завершена",
-                        task.getObjectKey(), task.getBucket(), task.getId());
             } catch (RuntimeException exception) {
                 try {
                     taskService.recordAttemptFailure(task.getId(), exception.getMessage());
                 } catch (RuntimeException updateException) {
                     log.error("Не удалось обновить задачу очистки {} после ошибки удаления объекта {}",
                             task.getId(), task.getObjectKey(), updateException);
+                }
+                continue;
+            }
+            try {
+                taskService.markCompleted(task.getId());
+                log.info("Объект {} успешно удалён из bucket {}, задача {} завершена",
+                        task.getObjectKey(), task.getBucket(), task.getId());
+            } catch (RuntimeException exception) {
+                log.error("Объект {} удалён из bucket {}, но не удалось отметить задачу {} выполненной",
+                        task.getObjectKey(), task.getBucket(), task.getId(), exception);
+                try {
+                    taskService.releaseClaim(task.getId());
+                } catch (RuntimeException releaseException) {
+                    log.error("Не удалось вернуть задачу {} в PENDING после ошибки обновления статуса",
+                            task.getId(), releaseException);
                 }
             }
         }
