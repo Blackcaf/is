@@ -418,8 +418,17 @@ bin/standalone.sh -c standalone-test.xml
 - HTTPS: `25501`
 - Management: `25502`
 
-Параметр `-Djboss.socket.binding.port-offset=100` использовать не нужно: он
-сдвигает эти порты и ломает приведённые ниже команды.
+Если эти порты свободны, параметр `-Djboss.socket.binding.port-offset` использовать
+не нужно. Если порт `25500` на Helios занят другим пользователем, запустите
+WildFly со смещением, например:
+
+```bash
+bin/standalone.sh -c standalone-test.xml -Djboss.socket.binding.port-offset=1000
+```
+
+Тогда HTTP будет на `26500`, HTTPS на `26501`, Management на `26502`; SSH-туннель
+нужно поднять как `-L 26500:127.0.0.1:26500`, а сценариям передавать
+`-Base http://localhost:26500/vehicle-is` (включая `defense\run-demo.ps1`).
 
 ### 4. SSH-туннель
 
